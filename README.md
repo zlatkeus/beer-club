@@ -25,8 +25,8 @@ zamówienie → płatność / realizacja → naliczenie punktów → wymiana pun
 ```
 - **Naliczanie punktów:** 1 punkt za każde wydane 10 zł (np. zamówienie za 50 zł = 5 punktów piwnych). Punkty przyznawane są po zrealizowaniu zamówienia (`COMPLETED`).
 - **Wymiana na kupony:** zebrane punkty można wymieniać na unikalne kupony (np. kupon „2 piwa w cenie 1” za 20 punktów). System generuje unikalny kod kuponu do wykorzystania przy kolejnych zamówieniach.
-- **Statusy zamówień:** `ZŁOŻONE` (`PLACED`), `W REALIZACJI` (`IN_PROGRESS`), `GOTOWE` (`READY`), `ZREALIZOWANE` (`COMPLETED`).
-- **Statusy kuponów:** `AKTYWNY` (`ACTIVE`), `WYKORZYSTANY` (`USED`), `WYGASŁY` (`EXPIRED`).
+- **Statusy zamówień (Order Status):** `PLACED`, `IN_PROGRESS`, `READY`, `COMPLETED`, `CANCELLED`
+- **Statusy kuponów (Coupon Status):** `ACTIVE`, `USED`, `EXPIRED`
 
 ---
 
@@ -169,6 +169,11 @@ docker-compose up -d
 ```bash
 ./gradlew bootRun
 ```
+
+### Dokumentacja Swagger UI
+Po uruchomieniu aplikacji dokumentacja i testowanie endpointów dostępne są pod adresem:
+- **Swagger UI:** http://localhost:8080/swagger-ui.html
+- **Specyfikacja OpenAPI JSON:** http://localhost:8080/v3/api-docs
 
 ### Uruchomienie testów
 ```bash

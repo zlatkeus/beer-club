@@ -3,11 +3,12 @@ package pl.beerclub.beer_club.model;
 public class Coupon {
     private String name;
     private int pointsCost;
-    private boolean used;
+    private CouponStatus status;
+
     public Coupon(String name, int pointsCost) {
         this.name = name;
         this.pointsCost = pointsCost;
-        this.used = false;
+        this.status = CouponStatus.ACTIVE;
     }
 
     public String getName() {
@@ -18,11 +19,19 @@ public class Coupon {
         return pointsCost;
     }
 
+    public CouponStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(CouponStatus status) {
+        this.status = status;
+    }
+
     public boolean isUsed() {
-        return used;
+        return status == CouponStatus.USED;
     }
 
     public void use() {
-        used = true;
+        this.status = CouponStatus.USED;
     }
 }

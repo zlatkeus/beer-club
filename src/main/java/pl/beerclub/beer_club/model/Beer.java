@@ -1,7 +1,12 @@
 package pl.beerclub.beer_club.model;
 
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+
+@Document(collection = "beers")
 public class Beer {
-    private Long id;
+    @Id
+    private String id;
     private String name;
     private String description;
     private double price;
@@ -13,7 +18,17 @@ public class Beer {
     public Beer() {
     }
 
-    public Beer(Long id, String name, String description, double price, String type, double alcohol, int volumeMl, boolean available) {
+    public Beer(String name, String description, double price, String type, double alcohol, int volumeMl, boolean available) {
+        this.name = name;
+        this.description = description;
+        this.price = price;
+        this.type = type;
+        this.alcohol = alcohol;
+        this.volumeMl = volumeMl;
+        this.available = available;
+    }
+
+    public Beer(String id, String name, String description, double price, String type, double alcohol, int volumeMl, boolean available) {
         this.id = id;
         this.name = name;
         this.description = description;
@@ -24,11 +39,11 @@ public class Beer {
         this.available = available;
     }
 
-    public Long getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(String id) {
         this.id = id;
     }
 
