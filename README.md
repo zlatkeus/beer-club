@@ -17,18 +17,37 @@ System obsługuje konta użytkowników, katalog piw, zamówienia, naliczanie i w
 - **Pracownik** — obsługuje zamówienia, potwierdza ich realizację oraz może weryfikować i realizować kupony klientów.
 - **Administrator** — zarządza użytkownikami, piwami, zamówieniami, punktami oraz kuponami.
 
----
+## Logika biznesowa i cykl życia procesów (Business Flow & Statuses)
 
-## Logika biznesowa i przepływ procesu
+### 1. Cykl życia zamówienia (Order Lifecycle)
 ```text
-zamówienie → płatność / realizacja → naliczenie punktów → wymiana punktów → kupon → wykorzystanie kuponu
+PLACED ──► IN_PROGRESS ──► READY ──► COMPLETED (naliczenie punktów)
+  │
+  └──► CANCELLED (anulowane, brak punktów)
 ```
-- **Naliczanie punktów:** 1 punkt za każde wydane 10 zł (np. zamówienie za 50 zł = 5 punktów piwnych). Punkty przyznawane są po zrealizowaniu zamówienia (`COMPLETED`).
-- **Wymiana na kupony:** zebrane punkty można wymieniać na unikalne kupony (np. kupon „2 piwa w cenie 1” za 20 punktów). System generuje unikalny kod kuponu do wykorzystania przy kolejnych zamówieniach.
-- **Statusy zamówień (Order Status):** `PLACED`, `IN_PROGRESS`, `READY`, `COMPLETED`, `CANCELLED`
-- **Statusy kuponów (Coupon Status):** `ACTIVE`, `USED`, `EXPIRED`
+- **Statusy zamówień (`OrderStatus`):**
+  - `PLACED` — zamówienie złożone przez klienta (koszyk zatwierdzony).
+  - `IN_PROGRESS` — zamówienie przyjęte do realizacji i przygotowywane przez pracownika.
+  - `READY` — zamówienie przygotowane, gotowe do odbioru lub podania.
+  - `COMPLETED` — zamówienie zrealizowane i opłacone. W tym momencie system automatycznie nalicza punkty lojalnościowe na konto klienta.
+  - `CANCELLED` — zamówienie anulowane (punkty nie są przyznawane).
+
+- **Algorytm naliczania punktów lojalnościowych:**
+  - Przypisanie 1 punktu za każde wydane 10 zł (np. zamówienie za 50 zł = 5 punktów piwnych).
+  - Naliczanie następuje wyłącznie po osiągnięciu statusu `COMPLETED`, co eliminuje ryzyko naliczenia punktów za anulowane transakcje.
 
 ---
+
+### 2. Cykl życia kuponów (Coupon Lifecycle)
+```text
+Punkty lojalnościowe ──► Wymiana ──► ACTIVE (kod) ──► USED (realizacja)
+                                        │
+                                        └──► EXPIRED (przeterminowany)
+```
+- **Statusy kuponów (`CouponStatus`):**
+  - `ACTIVE` — kupon aktywny z wygenerowanym unikalnym kodem promocyjnym, gotowy do wykorzystania przy kolejnym zamówieniu.
+  - `USED` — kupon zweryfikowany i zrealizowany przez pracownika (zniżka naliczona, kupon dezaktywowany).
+  - `EXPIRED` — kupon wygasły (termin ważności upłynął, brak możliwości realizacji).
 
 ## Macierz odpowiedzialności w zespole
 
