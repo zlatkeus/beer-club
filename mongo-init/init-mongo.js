@@ -54,3 +54,38 @@ db.beers.insertMany([
     _class: "pl.beerclub.beer_club.model.Beer"
   }
 ]);
+
+db.createCollection('users');
+
+db.users.insertMany([
+  {
+    username: "admin",
+    email: "admin@beerclub.pl",
+    password: "admin123",
+    name: "Administrator",
+    points: 0,
+    roles: ["ROLE_ADMIN", "ROLE_EMPLOYEE", "ROLE_CLIENT"],
+    coupons: [],
+    _class: "pl.beerclub.beer_club.model.User"
+  },
+  {
+    username: "bartender",
+    email: "employee@beerclub.pl",
+    password: "emp123",
+    name: "Barman Jan",
+    points: 50,
+    roles: ["ROLE_EMPLOYEE", "ROLE_CLIENT"],
+    coupons: [],
+    _class: "pl.beerclub.beer_club.model.User"
+  },
+  {
+    username: "anna",
+    email: "anna@gmail.com",
+    password: "anna123",
+    name: "Anna Kowalska",
+    points: 120,
+    roles: ["ROLE_CLIENT"],
+    coupons: [],
+    _class: "pl.beerclub.beer_club.model.User"
+  }
+]);
