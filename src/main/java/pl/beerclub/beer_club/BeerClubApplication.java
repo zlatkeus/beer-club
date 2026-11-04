@@ -14,7 +14,8 @@ import java.util.List;
 public class BeerClubApplication {
 
     public static void main(String[] args) {
-        User user = new User(1L, "Anna", "anna@gmail.com");
+        User user = new User("anna", "anna@gmail.com", "password123", "Anna");
+        user.setId("1");
         Beer beer = new Beer("1", "Warka", "Ciemne piwo", 10.0, "Black", 5.0, 500, true);
         Order order = new Order(1L, user, beer, 5);
         System.out.println("Klient: " + user.getName());
