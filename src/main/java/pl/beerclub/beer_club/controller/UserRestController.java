@@ -9,6 +9,9 @@ import pl.beerclub.beer_club.model.Role;
 import pl.beerclub.beer_club.model.User;
 import pl.beerclub.beer_club.service.UserService;
 
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+
 import java.util.List;
 
 @RestController
@@ -18,6 +21,18 @@ public class UserRestController {
 
     public UserRestController(UserService userService) {
         this.userService = userService;
+    }
+
+    @Operation(summary = "Get current user profile", description = "Retrieve profile details of the authenticated user")
+    @GetMapping("/api/users/me")
+    public ResponseEntity<User> getCurrentUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        return userService.getUserByUsername(authentication.getName())
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @Operation(summary = "Get list of users", description = "Retrieve all users or filter by role (Admin)")
