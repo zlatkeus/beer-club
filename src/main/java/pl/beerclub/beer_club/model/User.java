@@ -1,39 +1,68 @@
 package pl.beerclub.beer_club.model;
 
-import java.util.ArrayList;
-import java.util.List;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+@Document(collection = "users")
 public class User {
-    private Long id;
-    private String name;
+    @Id
+    private String id;
+
+    @Indexed(unique = true)
+    private String username;
+
+    @Indexed(unique = true)
     private String email;
+
+    private String password;
+    private String name;
     private int points;
+    private Set<Role> roles = new HashSet<>();
     private List<Coupon> coupons = new ArrayList<>();
 
     public User() {
+        this.roles.add(Role.ROLE_CLIENT);
     }
 
-    public User(Long id, String name, String email) {
-        this.id = id;
-        this.name = name;
+    public User(String username, String email, String password, String name) {
+        this.username = username;
         this.email = email;
+        this.password = password;
+        this.name = name;
         this.points = 0;
+        this.roles.add(Role.ROLE_CLIENT);
     }
 
-    public Long getId() {
+    public User(String id, String username, String email, String password, String name, int points, Set<Role> roles) {
+        this.id = id;
+        this.username = username;
+        this.email = email;
+        this.password = password;
+        this.name = name;
+        this.points = points;
+        this.roles = roles != null ? roles : new HashSet<>();
+    }
+
+    public String getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(String id) {
         this.id = id;
     }
 
-    public String getName() {
-        return name;
+    public String getUsername() {
+        return username;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public void setUsername(String username) {
+        this.username = username;
     }
 
     public String getEmail() {
@@ -42,6 +71,22 @@ public class User {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
     }
 
     public int getPoints() {
@@ -56,14 +101,12 @@ public class User {
         this.points += points;
     }
 
-    public boolean buyCoupon(Coupon coupon) {
-        if (points >= coupon.getPointsCost() && !coupon.isUsed()) {
-            points -= coupon.getPointsCost();
-            coupons.add(coupon);
-            return true;
-        }
+    public Set<Role> getRoles() {
+        return roles;
+    }
 
-        return false;
+    public void setRoles(Set<Role> roles) {
+        this.roles = roles;
     }
 
     public List<Coupon> getCoupons() {
@@ -72,5 +115,14 @@ public class User {
 
     public void setCoupons(List<Coupon> coupons) {
         this.coupons = coupons;
+    }
+
+    public boolean buyCoupon(Coupon coupon) {
+        if (points >= coupon.getPointsCost() && !coupon.isUsed()) {
+            points -= coupon.getPointsCost();
+            coupons.add(coupon);
+            return true;
+        }
+        return false;
     }
 }

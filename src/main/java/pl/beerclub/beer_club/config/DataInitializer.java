@@ -5,14 +5,21 @@ import org.springframework.stereotype.Component;
 import pl.beerclub.beer_club.model.Beer;
 import pl.beerclub.beer_club.repository.BeerRepository;
 
+import pl.beerclub.beer_club.model.Role;
+import pl.beerclub.beer_club.model.User;
+import pl.beerclub.beer_club.repository.UserRepository;
+
 import java.util.List;
+import java.util.Set;
 
 @Component
 public class DataInitializer implements CommandLineRunner {
     private final BeerRepository beerRepository;
+    private final UserRepository userRepository;
 
-    public DataInitializer(BeerRepository beerRepository) {
+    public DataInitializer(BeerRepository beerRepository, UserRepository userRepository) {
         this.beerRepository = beerRepository;
+        this.userRepository = userRepository;
     }
 
     @Override
@@ -24,6 +31,14 @@ public class DataInitializer implements CommandLineRunner {
                     new Beer("Paulaner Hefe-Weissbier", "Niemieckie niefiltrowane piwo pszeniczne o aromacie banana i gozdzikow.", 16.00, "Wheat", 5.5, 500, true),
                     new Beer("BrewDog Punk IPA", "Klasyczna amerykanska IPA z intensywnym aromatem owocow tropikalnych.", 19.50, "IPA", 5.4, 330, true),
                     new Beer("Zywiec Jasne Pelne", "Popularny polski lager o orzezwiajacym i zbalansowanym smaku.", 11.00, "Lager", 5.5, 500, true)
+            ));
+        }
+
+        if (userRepository.count() == 0) {
+            userRepository.saveAll(List.of(
+                    new User(null, "admin", "admin@beerclub.pl", "admin123", "Administrator", 0, Set.of(Role.ROLE_ADMIN, Role.ROLE_EMPLOYEE, Role.ROLE_CLIENT)),
+                    new User(null, "bartender", "employee@beerclub.pl", "emp123", "Barman Jan", 50, Set.of(Role.ROLE_EMPLOYEE, Role.ROLE_CLIENT)),
+                    new User(null, "anna", "anna@gmail.com", "anna123", "Anna Kowalska", 120, Set.of(Role.ROLE_CLIENT))
             ));
         }
     }
