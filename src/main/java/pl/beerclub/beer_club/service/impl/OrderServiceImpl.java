@@ -59,7 +59,7 @@ public class OrderServiceImpl implements OrderService {
         String userEmail = (request.userEmail() != null && !request.userEmail().isBlank())
                 ? request.userEmail()
                 : "guest@beerclub.pl";
-        User user = new User(1L, "Klient", userEmail);
+        User user = new User("guest", userEmail, "password123", "Klient");
 
         Order order = new Order();
         order.setUser(user);
