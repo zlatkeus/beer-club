@@ -15,6 +15,8 @@ import pl.beerclub.beer_club.model.User;
 import pl.beerclub.beer_club.repository.BeerRepository;
 import pl.beerclub.beer_club.repository.OrderItemRepository;
 import pl.beerclub.beer_club.repository.OrderRepository;
+import pl.beerclub.beer_club.repository.UserRepository;
+import pl.beerclub.beer_club.service.LoyaltyService;
 import pl.beerclub.beer_club.service.OrderService;
 
 import java.time.LocalDateTime;
@@ -28,13 +30,19 @@ public class OrderServiceImpl implements OrderService {
     private final OrderRepository orderRepository;
     private final OrderItemRepository orderItemRepository;
     private final BeerRepository beerRepository;
+    private final UserRepository userRepository;
+    private final LoyaltyService loyaltyService;
 
     public OrderServiceImpl(OrderRepository orderRepository,
                             OrderItemRepository orderItemRepository,
-                            BeerRepository beerRepository) {
+                            BeerRepository beerRepository,
+                            UserRepository userRepository,
+                            LoyaltyService loyaltyService) {
         this.orderRepository = orderRepository;
         this.orderItemRepository = orderItemRepository;
         this.beerRepository = beerRepository;
+        this.userRepository = userRepository;
+        this.loyaltyService = loyaltyService;
     }
 
     @Override
@@ -59,7 +67,13 @@ public class OrderServiceImpl implements OrderService {
         String userEmail = (request.userEmail() != null && !request.userEmail().isBlank())
                 ? request.userEmail()
                 : "guest@beerclub.pl";
-        User user = new User(1L, "Klient", userEmail);
+
+        User user = userRepository.findByEmail(userEmail)
+                .orElseGet(() -> {
+                    User newUser = new User("guest", userEmail, "", "Klient");
+                    newUser.setId(null);
+                    return newUser;
+                });
 
         Order order = new Order();
         order.setUser(user);
@@ -93,14 +107,16 @@ public class OrderServiceImpl implements OrderService {
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Order not found with ID: " + id));
 
-        if (newStatus == OrderStatus.COMPLETED) {
-            order.completeOrder();
+        if (newStatus == OrderStatus.COMPLETED && order.getStatus() != OrderStatus.COMPLETED) {
+            order.setStatus(OrderStatus.COMPLETED);
+            order = orderRepository.save(order);
+            loyaltyService.awardPointsForOrder(order);
         } else {
             order.setStatus(newStatus);
+            order = orderRepository.save(order);
         }
 
-        Order updatedOrder = orderRepository.save(order);
-        return toOrderResponseDto(updatedOrder);
+        return toOrderResponseDto(order);
     }
 
     @Override
