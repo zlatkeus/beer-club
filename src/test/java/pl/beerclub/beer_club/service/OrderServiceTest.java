@@ -117,7 +117,7 @@ class OrderServiceTest {
     @Test
     @DisplayName("Should update status to COMPLETED and award loyalty points to user")
     void shouldUpdateStatusToCompletedAndAwardPoints() {
-        User user = new User(1L, "Anna", "anna@gmail.com");
+        User user = new User("anna", "anna@gmail.com", "pass123", "Anna");
         OrderItem item = new OrderItem(beer1, 2, 14.50);
         Order order = new Order("ord-100", user, List.of(item), 50.00, OrderStatus.SUBMITTED, LocalDateTime.now());
 
