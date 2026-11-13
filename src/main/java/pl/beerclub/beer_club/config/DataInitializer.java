@@ -3,10 +3,11 @@ package pl.beerclub.beer_club.config;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 import pl.beerclub.beer_club.model.Beer;
-import pl.beerclub.beer_club.repository.BeerRepository;
-
+import pl.beerclub.beer_club.model.CouponTemplate;
 import pl.beerclub.beer_club.model.Role;
 import pl.beerclub.beer_club.model.User;
+import pl.beerclub.beer_club.repository.BeerRepository;
+import pl.beerclub.beer_club.repository.CouponTemplateRepository;
 import pl.beerclub.beer_club.repository.UserRepository;
 
 import java.util.List;
@@ -17,13 +18,16 @@ public class DataInitializer implements CommandLineRunner {
     private final BeerRepository beerRepository;
     private final UserRepository userRepository;
     private final org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
+    private final CouponTemplateRepository couponTemplateRepository;
 
     public DataInitializer(BeerRepository beerRepository,
                            UserRepository userRepository,
-                           org.springframework.security.crypto.password.PasswordEncoder passwordEncoder) {
+                           org.springframework.security.crypto.password.PasswordEncoder passwordEncoder,
+                           CouponTemplateRepository couponTemplateRepository) {
         this.beerRepository = beerRepository;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.couponTemplateRepository = couponTemplateRepository;
     }
 
     @Override
@@ -43,6 +47,15 @@ public class DataInitializer implements CommandLineRunner {
                     new User(null, "admin", "admin@beerclub.pl", passwordEncoder.encode("admin123"), "Administrator", 0, Set.of(Role.ROLE_ADMIN, Role.ROLE_EMPLOYEE, Role.ROLE_CLIENT)),
                     new User(null, "bartender", "employee@beerclub.pl", passwordEncoder.encode("emp123"), "Barman Jan", 50, Set.of(Role.ROLE_EMPLOYEE, Role.ROLE_CLIENT)),
                     new User(null, "anna", "anna@gmail.com", passwordEncoder.encode("anna123"), "Anna Kowalska", 120, Set.of(Role.ROLE_CLIENT))
+            ));
+        }
+
+        if (couponTemplateRepository.count() == 0) {
+            couponTemplateRepository.saveAll(List.of(
+                    new CouponTemplate("Darmowe piwo", "Odbierz dowolne darmowe piwo z kranu", 30, "FREE_BEER", 100.0),
+                    new CouponTemplate("2 piwa w cenie 1", "Drugie piwo gratis przy zamowieniu dwoch", 20, "TWO_FOR_ONE", 50.0),
+                    new CouponTemplate("Znizka 15 zl", "Znizka 15 zl na cale zamowienie w barze", 25, "FIXED_AMOUNT", 15.0),
+                    new CouponTemplate("Znizka 20% na kraft", "Znizka 20% na wszystkie piwa kraftowe", 35, "PERCENTAGE", 20.0)
             ));
         }
     }
