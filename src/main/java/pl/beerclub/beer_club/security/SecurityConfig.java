@@ -56,6 +56,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                        .requestMatchers("/", "/login", "/register", "/beers", "/profile",
+                                "/VAADIN/**", "/vaadin/**", "/frontend/**", "/icons/**",
+                                "/line-awesome/**", "/manifest.webmanifest", "/sw.js").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/beers/**").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/beers/**").hasRole("ADMIN")

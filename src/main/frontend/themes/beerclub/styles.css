@@ -1,0 +1,28 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
+
+:root {
+  --lumo-primary-color: #b45309;
+  --lumo-primary-color-50pct: rgba(180, 83, 9, .5);
+  --lumo-primary-color-10pct: rgba(180, 83, 9, .1);
+  --lumo-border-radius-l: 18px;
+  --lumo-border-radius-m: 12px;
+  --lumo-font-family: 'DM Sans', sans-serif;
+  color: #27231f;
+  background: #f8f6f1;
+}
+
+body { background: #f8f6f1; }
+vaadin-app-layout, .home-view { min-height: 100vh; }
+.home-view { box-sizing: border-box; padding: 24px clamp(20px, 7vw, 100px) 80px; background: radial-gradient(ellipse at 50% 30%, #fff8e8 0, #f8f6f1 65%); }
+.top-nav { max-width: 1160px; margin: 0 auto; justify-content: flex-end; }
+.top-nav h3 { margin-right: auto; color: #30271e; font-family: 'Playfair Display', serif; }
+.top-nav vaadin-button { background: transparent; color: #554638; }
+.hero-card { box-sizing: border-box; width: min(100%, 900px); margin: 11vh auto 0; padding: clamp(36px, 7vw, 82px) 28px; border: 1px solid #eee3d0; border-radius: 28px; background: linear-gradient(135deg, rgba(255,255,255,.96), rgba(255,248,233,.92)); box-shadow: 0 24px 70px rgba(73, 51, 22, .09); }
+.hero-card p:first-child { color: #a45d17; font-size: 12px; font-weight: 700; letter-spacing: .18em; }
+.hero-card h1 { max-width: 680px; margin: 0; color: #30271e; font-family: 'Playfair Display', serif; font-size: clamp(42px, 7vw, 72px); line-height: 1.06; text-align: center; white-space: pre-line; }
+.hero-card p { color: #786d60; font-size: 17px; text-align: center; }
+.primary-action { margin-top: 14px; padding: 22px 28px; border-radius: 999px; background: #a84f0b; color: white; font-weight: 700; }
+.beer-view, .form-view, .profile-view { box-sizing: border-box; width: min(100% - 40px, 1100px); margin: 48px auto; padding: 32px; border: 1px solid #eee3d0; border-radius: 24px; background: white; box-shadow: 0 16px 45px rgba(73, 51, 22, .07); }
+.page-title { color: #30271e; font-family: 'Playfair Display', serif; }
+vaadin-grid { border: 1px solid #f0e9df; border-radius: 14px; overflow: hidden; }
+@media (max-width: 600px) { .home-view { padding: 16px; } .top-nav { flex-wrap: wrap; } .hero-card { margin-top: 7vh; } }
