@@ -1,0 +1,39 @@
+package pl.beerclub.beer_club.ui;
+
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.MediaType;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
+import pl.beerclub.beer_club.dto.AuthResponse;
+import pl.beerclub.beer_club.dto.LoginRequest;
+import pl.beerclub.beer_club.dto.RegisterRequest;
+import pl.beerclub.beer_club.model.Beer;
+
+import java.util.List;
+import java.util.Map;
+
+@Service
+public class ApiClient {
+    private final RestClient client = RestClient.builder().baseUrl("http://localhost:8080").build();
+
+    public AuthResponse login(String username, String password) {
+        return client.post().uri("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                .body(new LoginRequest(username, password)).retrieve().body(AuthResponse.class);
+    }
+
+    public void register(String username, String email, String password, String name) {
+        client.post().uri("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
+                .body(new RegisterRequest(username, email, password, name)).retrieve().toBodilessEntity();
+    }
+
+    public List<Beer> beers() {
+        List<Beer> result = client.get().uri("/api/beers?availableOnly=true").retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+        return result == null ? List.of() : result;
+    }
+
+    public Map<?, ?> profile(String token) {
+        return client.get().uri("/api/users/me").headers(h -> h.setBearerAuth(token)).retrieve()
+                .body(new ParameterizedTypeReference<>() { });
+    }
+}
