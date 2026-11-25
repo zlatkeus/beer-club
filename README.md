@@ -6,6 +6,26 @@ System obsługuje konta użytkowników, katalog piw, zamówienia, naliczanie i w
 
 ---
 
+## Wymagania projektu zaliczeniowego
+
+Warunkiem zaliczenia przedmiotu jest oddanie projektu oraz prezentacja działającej aplikacji. Projekt może być wykonany samodzielnie lub w zespole 2–3 osobowym. W przypadku pracy zespołowej należy jasno określić podział zadań dla poszczególnych osób.
+
+### Wymagania obowiązkowe
+
+- **Architektura klient–serwer:** aplikacja kliencka (np. Android, JavaFX lub Vaadin) z backendem opartym na Spring Boot.
+- **Trwałe przechowywanie danych:** połączenie z bazą danych i implementacja co najmniej podstawowych operacji CRUD.
+- **Bezpieczeństwo i uwierzytelnianie:** logowanie użytkowników z podziałem na role, np. z użyciem JWT i Spring Security.
+- **Serializacja danych:** obsługa importu oraz eksportu plików w formacie XML lub JSON.
+- **Testy i dokumentacja:** testy jednostkowe i integracyjne oraz dokumentacja REST API (OpenAPI), plik README i opis podziału ról w zespole.
+
+### Wymagania opcjonalne
+
+- Harmonogram rozwoju projektu, np. w Jira, Asana lub Trello.
+- System kontroli wersji Git.
+- Konteneryzacja aplikacji przy użyciu Dockera.
+
+Projekt powinien spełniać powyższe wymagania niezależnie od wybranego tematu.
+
 ## Skład grupy
 - **Osoba 1** (Lead: Users, Security, Beer Catalog)
 - **Osoba 2** (Lead: Orders, Loyalty, Coupons)

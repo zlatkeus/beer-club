@@ -25,7 +25,8 @@ public class MainLayout extends AppLayout {
                 .set("margin", "0")
                 .set("color", "var(--lumo-primary-color)");
 
-        Span userBadge = new Span("👤 anna@gmail.com (Klient)");
+        String username = UiSession.username();
+        Span userBadge = new Span(username == null ? "👤 Gość" : "👤 " + username);
         userBadge.getElement().getThemeList().add("badge");
         userBadge.getStyle().set("margin-left", "auto");
 
@@ -69,6 +70,10 @@ public class MainLayout extends AppLayout {
         myCouponsLink.add(VaadinIcon.TICKET.create(), new Span(" Moje Kupony"));
         myCouponsLink.setRoute(MyCouponsView.class);
 
+        RouterLink profileLink = new RouterLink("Mój profil", ProfileView.class);
+        RouterLink loginLink = new RouterLink("Zaloguj się", LoginView.class);
+        RouterLink registerLink = new RouterLink("Utwórz konto", RegisterView.class);
+
         H3 staffSection = new H3("Strefa Pracownika");
         staffSection.getStyle()
                 .set("font-size", "var(--lumo-font-size-xs)")
@@ -92,6 +97,9 @@ public class MainLayout extends AppLayout {
                 loyaltyLink,
                 couponsLink,
                 myCouponsLink,
+                profileLink,
+                loginLink,
+                registerLink,
                 staffSection,
                 employeeOrdersLink,
                 employeeCouponsLink

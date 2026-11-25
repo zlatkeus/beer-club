@@ -1,5 +1,7 @@
 package pl.beerclub.beer_club;
 
+import com.vaadin.flow.component.page.AppShellConfigurator;
+import com.vaadin.flow.theme.Theme;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import pl.beerclub.beer_club.model.Beer;
@@ -17,7 +19,8 @@ import java.util.List;
         "com.vaadin.hilla.EndpointControllerConfiguration",
         "com.vaadin.flow.spring.SpringSecurityAutoConfiguration"
 })
-public class BeerClubApplication {
+@Theme("beerclub")
+public class BeerClubApplication implements AppShellConfigurator {
 
 	public static void main(String[] args) {
         
