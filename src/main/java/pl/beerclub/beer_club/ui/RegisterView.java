@@ -11,7 +11,7 @@ import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.PageTitle;
 
-@Route("register")
+@Route(value = "register", layout = MainLayout.class)
 @PageTitle("Rejestracja | Beer Club")
 public class RegisterView extends VerticalLayout {
     public RegisterView(ApiClient api) {
@@ -20,7 +20,7 @@ public class RegisterView extends VerticalLayout {
         setPadding(true);
         TextField name = new TextField("Imię i nazwisko");
         TextField username = new TextField("Nazwa użytkownika");
-        EmailField email = new EmailField("Email");
+        EmailField email = new EmailField("Adres e-mail");
         PasswordField password = new PasswordField("Hasło");
         Button register = new Button("Zarejestruj się", event -> {
             try {

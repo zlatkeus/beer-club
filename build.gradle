@@ -17,13 +17,30 @@ repositories {
 	mavenCentral()
 }
 
+configurations.configureEach {
+	exclude group: 'com.vaadin', module: 'hilla-endpoint'
+	exclude group: 'com.vaadin', module: 'hilla'
+	exclude group: 'com.vaadin', module: 'hilla-dev'
+}
+
+dependencyManagement {
+	imports {
+		mavenBom "com.vaadin:vaadin-bom:25.3.5"
+	}
+}
+
 dependencies {
+	implementation 'com.vaadin:vaadin-core'
+	implementation('com.vaadin:vaadin-spring') {
+		exclude group: 'com.vaadin', module: 'hilla-endpoint'
+		exclude group: 'com.vaadin', module: 'hilla'
+	}
 	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
 	implementation 'org.springframework.boot:spring-boot-starter-data-mongodb'
 	implementation 'org.springframework.boot:spring-boot-starter-validation'
 	implementation 'org.springframework.boot:spring-boot-starter-security'
-	implementation 'com.vaadin:vaadin-spring-boot-starter:25.3.5'
-	developmentOnly 'com.vaadin:vaadin-dev:25.3.5'
+	implementation 'com.vaadin:vaadin-spring-boot-starter'
+	developmentOnly 'com.vaadin:vaadin-dev'
 	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.5'
 	implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
 	runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.6'

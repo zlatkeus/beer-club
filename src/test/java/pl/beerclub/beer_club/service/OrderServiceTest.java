@@ -19,6 +19,7 @@ import pl.beerclub.beer_club.model.User;
 import pl.beerclub.beer_club.repository.BeerRepository;
 import pl.beerclub.beer_club.repository.OrderItemRepository;
 import pl.beerclub.beer_club.repository.OrderRepository;
+import pl.beerclub.beer_club.repository.UserRepository;
 import pl.beerclub.beer_club.service.impl.OrderServiceImpl;
 
 import java.time.LocalDateTime;
@@ -42,16 +43,27 @@ class OrderServiceTest {
     @Mock
     private BeerRepository beerRepository;
 
+    @Mock
+    private UserRepository userRepository;
+
+    @Mock
+    private LoyaltyService loyaltyService;
+
+    @Mock
+    private pl.beerclub.beer_club.repository.CouponRepository couponRepository;
+
     @InjectMocks
     private OrderServiceImpl orderService;
 
     private Beer beer1;
     private Beer beer2;
+    private User testUser;
 
     @BeforeEach
     void setUp() {
         beer1 = new Beer("b1", "Pilsner Urquell", "Czech lager", 14.50, "Pilsner", 4.4, 500, true);
         beer2 = new Beer("b2", "Guinness Stout", "Irish dark stout", 18.00, "Stout", 4.2, 500, true);
+        testUser = new User("u1", "anna", "anna@gmail.com", "pass", "Anna", 0, null);
     }
 
     @Test
@@ -67,6 +79,7 @@ class OrderServiceTest {
 
         when(beerRepository.findById("b1")).thenReturn(Optional.of(beer1));
         when(beerRepository.findById("b2")).thenReturn(Optional.of(beer2));
+        when(userRepository.findByEmail("anna@gmail.com")).thenReturn(Optional.of(testUser));
 
         when(orderRepository.save(any(Order.class))).thenAnswer(invocation -> {
             Order o = invocation.getArgument(0);
@@ -117,9 +130,8 @@ class OrderServiceTest {
     @Test
     @DisplayName("Should update status to COMPLETED and award loyalty points to user")
     void shouldUpdateStatusToCompletedAndAwardPoints() {
-        User user = new User("anna", "anna@gmail.com", "password", "Anna");
         OrderItem item = new OrderItem(beer1, 2, 14.50);
-        Order order = new Order("ord-100", user, List.of(item), 50.00, OrderStatus.SUBMITTED, LocalDateTime.now());
+        Order order = new Order("ord-100", testUser, List.of(item), 50.00, OrderStatus.SUBMITTED, LocalDateTime.now());
 
         when(orderRepository.findById("ord-100")).thenReturn(Optional.of(order));
         when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
@@ -127,7 +139,6 @@ class OrderServiceTest {
         OrderResponseDto updated = orderService.updateOrderStatus("ord-100", OrderStatus.COMPLETED);
 
         assertEquals(OrderStatus.COMPLETED, updated.status());
-        // 50.0 / 10 = 5 points
-        assertEquals(5, user.getPoints());
+        verify(loyaltyService).awardPointsForOrder(order);
     }
 }

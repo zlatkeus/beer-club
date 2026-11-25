@@ -9,7 +9,7 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.PageTitle;
 
-@Route("profile")
+@Route(value = "profile", layout = MainLayout.class)
 @PageTitle("Mój profil | Beer Club")
 public class ProfileView extends VerticalLayout {
     public ProfileView(ApiClient api) {

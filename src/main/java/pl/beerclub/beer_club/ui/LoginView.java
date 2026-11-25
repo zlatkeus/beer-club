@@ -13,7 +13,7 @@ import com.vaadin.flow.router.QueryParameters;
 import com.vaadin.flow.component.UI;
 import pl.beerclub.beer_club.dto.AuthResponse;
 
-@Route("login")
+@Route(value = "login", layout = MainLayout.class)
 @PageTitle("Logowanie | Beer Club")
 public class LoginView extends VerticalLayout {
     public LoginView(ApiClient api) {
