@@ -19,6 +19,8 @@ public class Order {
     private List<OrderItem> orderItems = new ArrayList<>();
 
     private double totalPrice;
+    private double discountAmount = 0.0;
+    private String couponCode;
     private OrderStatus status;
     private LocalDateTime createdAt;
 
@@ -74,6 +76,22 @@ public class Order {
 
     public void setTotalPrice(double totalPrice) {
         this.totalPrice = totalPrice;
+    }
+
+    public double getDiscountAmount() {
+        return discountAmount;
+    }
+
+    public void setDiscountAmount(double discountAmount) {
+        this.discountAmount = discountAmount;
+    }
+
+    public String getCouponCode() {
+        return couponCode;
+    }
+
+    public void setCouponCode(String couponCode) {
+        this.couponCode = couponCode;
     }
 
     public OrderStatus getStatus() {
