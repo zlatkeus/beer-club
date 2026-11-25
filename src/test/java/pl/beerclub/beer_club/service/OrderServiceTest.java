@@ -49,6 +49,9 @@ class OrderServiceTest {
     @Mock
     private LoyaltyService loyaltyService;
 
+    @Mock
+    private pl.beerclub.beer_club.repository.CouponRepository couponRepository;
+
     @InjectMocks
     private OrderServiceImpl orderService;
 

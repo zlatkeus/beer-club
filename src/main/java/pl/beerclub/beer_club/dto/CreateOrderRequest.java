@@ -14,5 +14,12 @@ public record CreateOrderRequest(
         @NotEmpty(message = "Order must contain at least one item")
         @Valid
         @Schema(description = "List of items in the order")
-        List<CreateOrderItemRequest> items
-) {}
+        List<CreateOrderItemRequest> items,
+
+        @Schema(description = "Optional coupon code to apply discount", example = "BEER-XXXX")
+        String couponCode
+) {
+    public CreateOrderRequest(String userEmail, List<CreateOrderItemRequest> items) {
+        this(userEmail, items, null);
+    }
+}

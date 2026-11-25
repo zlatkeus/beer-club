@@ -13,7 +13,10 @@ import pl.beerclub.beer_club.model.User;
 import java.util.ArrayList;
 import java.util.List;
 
-@SpringBootApplication
+@SpringBootApplication(excludeName = {
+        "com.vaadin.hilla.EndpointControllerConfiguration",
+        "com.vaadin.flow.spring.SpringSecurityAutoConfiguration"
+})
 public class BeerClubApplication {
 
 	public static void main(String[] args) {
