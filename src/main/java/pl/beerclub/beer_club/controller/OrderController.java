@@ -23,7 +23,7 @@ import pl.beerclub.beer_club.service.OrderService;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1/orders")
+@RequestMapping({"/api/v1/orders", "/api/orders"})
 @Tag(name = "Orders", description = "Endpoints for placing, retrieving, and updating beer club orders")
 public class OrderController {
 

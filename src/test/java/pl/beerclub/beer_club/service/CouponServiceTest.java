@@ -80,6 +80,7 @@ class CouponServiceTest {
         assertEquals(CouponStatus.ACTIVE, response.status());
 
         verify(loyaltyService).deductPoints(eq("anna@gmail.com"), eq(30), anyString());
+        assertEquals(20, testUser.getPoints());
         verify(userRepository).save(testUser);
         verify(couponRepository).save(any(Coupon.class));
     }
