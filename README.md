@@ -190,19 +190,19 @@ main
 ## Uruchomienie projektu
 
 ### Wymagania wstępne
-- Java JDK 17+
-- Docker i Docker Compose (dla bazy MongoDB)
+- Docker Desktop z Docker Compose
 
-### Uruchomienie bazy MongoDB
+### Uruchomienie aplikacji i bazy
+W katalogu projektu uruchom jedną komendę:
 ```bash
-docker run -d -p 27017:27017 --name beer-mongo mongo:latest
+docker compose up --build
 ```
-lub przez Docker Compose:
-```bash
-docker-compose up -d
-```
+Docker sam buduje aplikację na Java 21, uruchamia MongoDB i po jej gotowości uruchamia backend. Aplikacja będzie dostępna pod adresem http://localhost:8080. MongoDB jest dostępna z komputera na porcie `27018`.
 
-### Budowanie i start aplikacji
+Zatrzymanie: naciśnij `Ctrl+C`. Dane MongoDB są zachowywane w Docker volume, więc pozostaną po ponownym uruchomieniu.
+
+### Uruchomienie aplikacji bez Dockera
+Wymaga lokalnego JDK 21 lub nowszego i działającej MongoDB na porcie `27017`:
 ```bash
 ./gradlew bootRun
 ```
@@ -213,6 +213,7 @@ Po uruchomieniu aplikacji dokumentacja i testowanie endpointów dostępne są po
 - **Specyfikacja OpenAPI JSON:** http://localhost:8080/v3/api-docs
 
 ### Uruchomienie testów
+Wymaga JDK 21 lub nowszego:
 ```bash
 ./gradlew test
 ```

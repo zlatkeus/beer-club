@@ -2,6 +2,10 @@ package pl.beerclub.beer_club.ui;
 
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.applayout.DrawerToggle;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.contextmenu.ContextMenu;
+import com.vaadin.flow.component.contextmenu.MenuItem;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Span;
@@ -9,13 +13,21 @@ import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.router.RouterLink;
 
 public class MainLayout extends AppLayout {
+    private Button accountButton;
+    private MenuItem loginItem;
+    private MenuItem registerItem;
+    private MenuItem profileItem;
+    private MenuItem logoutItem;
+    private RouterLink adminLink;
 
     public MainLayout() {
         createHeader();
         createDrawer();
+        refreshAccountMenu();
     }
 
     private void createHeader() {
@@ -25,12 +37,24 @@ public class MainLayout extends AppLayout {
                 .set("margin", "0")
                 .set("color", "var(--lumo-primary-color)");
 
-        String username = UiSession.username();
-        Span userBadge = new Span(username == null ? "👤 Gość" : "👤 " + username);
-        userBadge.getElement().getThemeList().add("badge");
-        userBadge.getStyle().set("margin-left", "auto");
+        accountButton = new Button("Konto", VaadinIcon.USER.create());
+        accountButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        accountButton.getElement().setAttribute("aria-label", "Menu użytkownika");
+        ContextMenu accountMenu = new ContextMenu(accountButton);
+        accountMenu.setOpenOnClick(true);
+        loginItem = accountMenu.addItem("Zaloguj się", event -> UI.getCurrent().navigate("login"));
+        registerItem = accountMenu.addItem("Utwórz konto", event -> UI.getCurrent().navigate("register"));
+        profileItem = accountMenu.addItem("Mój profil", event -> UI.getCurrent().navigate("profile"));
+        logoutItem = accountMenu.addItem("Wyloguj się", event -> {
+            UiSession.signOut();
+            refreshAccountMenu();
+            if (adminLink != null) {
+                adminLink.setVisible(false);
+            }
+            UI.getCurrent().navigate("beers");
+        });
 
-        HorizontalLayout header = new HorizontalLayout(new DrawerToggle(), logo, userBadge);
+        HorizontalLayout header = new HorizontalLayout(new DrawerToggle(), logo, accountButton);
         header.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
         header.setWidthFull();
         header.addClassNames("py-0", "px-m");
@@ -70,9 +94,6 @@ public class MainLayout extends AppLayout {
         myCouponsLink.add(VaadinIcon.TICKET.create(), new Span(" Moje Kupony"));
         myCouponsLink.setRoute(MyCouponsView.class);
 
-        RouterLink profileLink = new RouterLink("Mój profil", ProfileView.class);
-        RouterLink loginLink = new RouterLink("Zaloguj się", LoginView.class);
-        RouterLink registerLink = new RouterLink("Utwórz konto", RegisterView.class);
         VerticalLayout navLayout = new VerticalLayout(
                 clientSection,
                 beersLink,
@@ -80,17 +101,24 @@ public class MainLayout extends AppLayout {
                 ordersLink,
                 loyaltyLink,
                 couponsLink,
-                myCouponsLink,
-                profileLink,
-                loginLink,
-                registerLink
+                myCouponsLink
         );
         if (UiSession.isAdmin()) {
-            navLayout.add(new H3("Administracja"), new RouterLink("Zarządzaj katalogiem", AdminView.class));
+            adminLink = new RouterLink("Zarządzaj katalogiem", AdminView.class);
+            navLayout.add(new H3("Administracja"), adminLink);
         }
         navLayout.setPadding(true);
         navLayout.setSpacing(true);
 
         addToDrawer(navLayout);
+    }
+
+    private void refreshAccountMenu() {
+        boolean signedIn = UiSession.token() != null;
+        accountButton.setText(signedIn ? UiSession.username() : "Konto");
+        loginItem.setVisible(!signedIn);
+        registerItem.setVisible(!signedIn);
+        profileItem.setVisible(signedIn);
+        logoutItem.setVisible(signedIn);
     }
 }

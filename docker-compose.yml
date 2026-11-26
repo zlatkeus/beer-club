@@ -1,28 +1,31 @@
 services:
   mongodb:
-    image: mongo:latest
-    container_name: beer-mongo
-    restart: always
+    image: mongo:9.0
+    restart: unless-stopped
     ports:
-      - "27017:27017"
+      - "27018:27017"
     environment:
       MONGO_INITDB_DATABASE: beerclub_db
     volumes:
       - mongo-data:/data/db
       - ./mongo-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand({ ping: 1 }).ok"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
 
   backend:
     build: .
-    container_name: beer-club-app
-    restart: always
+    restart: unless-stopped
     ports:
       - "8080:8080"
     environment:
       MONGO_HOST: mongodb
-      SPRING_MONGODB_URI: mongodb://mongodb:27017/beerclub_db
       SPRING_DATA_MONGODB_URI: mongodb://mongodb:27017/beerclub_db
     depends_on:
-      - mongodb
+      mongodb:
+        condition: service_healthy
 
 volumes:
   mongo-data:

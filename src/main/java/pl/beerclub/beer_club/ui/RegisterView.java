@@ -11,10 +11,12 @@ import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.PageTitle;
+import com.vaadin.flow.router.BeforeEnterEvent;
+import com.vaadin.flow.router.BeforeEnterObserver;
 
 @Route(value = "register", layout = MainLayout.class)
 @PageTitle("Rejestracja | Beer Club")
-public class RegisterView extends VerticalLayout {
+public class RegisterView extends VerticalLayout implements BeforeEnterObserver {
     public RegisterView(ApiClient api) {
         addClassName("form-view");
         setWidth("360px");
@@ -36,5 +38,12 @@ public class RegisterView extends VerticalLayout {
         title.addClassName("page-title");
         add(title, new Paragraph("Nowe konto otrzymuje rolę klienta."), name, username, email, password,
                 register, new Anchor("login", "Masz już konto? Zaloguj się"));
+    }
+
+    @Override
+    public void beforeEnter(BeforeEnterEvent event) {
+        if (UiSession.token() != null) {
+            event.forwardTo(UiSession.isAdmin() ? "admin" : "profile");
+        }
     }
 }
