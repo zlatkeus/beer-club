@@ -61,7 +61,7 @@ db.users.insertMany([
   {
     username: "admin",
     email: "admin@beerclub.pl",
-    password: "admin123",
+    password: "$2a$10$rsgCZyZ.dC8QUtOyNsoZjOrj4n8msKB3jISDWQlXwmIZBToqLlTNC", // admin123
     name: "Administrator",
     points: 0,
     roles: ["ROLE_ADMIN", "ROLE_EMPLOYEE", "ROLE_CLIENT"],
@@ -71,7 +71,7 @@ db.users.insertMany([
   {
     username: "bartender",
     email: "employee@beerclub.pl",
-    password: "emp123",
+    password: "$2a$10$Ag3MzXvFES4MY35UjT.aEOOHRo3VSAxZVhmjpWc2/GdhOZ1i9oD76", // emp123
     name: "Barman Jan",
     points: 50,
     roles: ["ROLE_EMPLOYEE", "ROLE_CLIENT"],
@@ -81,7 +81,7 @@ db.users.insertMany([
   {
     username: "anna",
     email: "anna@gmail.com",
-    password: "anna123",
+    password: "$2a$10$Rf/ES4n7FaErQBdurhoLkO0g38FfDg1F9098WTl7.Jt8ZsYAj4ioy", // anna123
     name: "Anna Kowalska",
     points: 120,
     roles: ["ROLE_CLIENT"],

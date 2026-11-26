@@ -106,6 +106,7 @@ public class CouponServiceImpl implements CouponService {
 
         // Deduct loyalty points (will throw InsufficientPointsException if not enough)
         loyaltyService.deductPoints(user.getEmail(), template.getPointsCost(), "Wymiana na kupon: " + template.getName());
+        user.setPoints(user.getPoints() - template.getPointsCost());
 
         String uniqueCode = generateUniqueCode();
 
