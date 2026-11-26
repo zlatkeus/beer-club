@@ -4,9 +4,7 @@ Prosta aplikacja klubu piwnego: klient przegląda piwa, składa zamówienia, zbi
 
 ## Projekt zaliczeniowy
 
-Warunkiem zaliczenia jest oddanie projektu i prezentacja działającej aplikacji. Projekt można wykonać samodzielnie lub w zespole 2–3 osób; w zespole trzeba jasno opisać podział zadań.
 
-Do uzyskania pozytywnej oceny potrzebne są pozytywna ocena z zaliczenia i odpowiednia frekwencja. Dopuszczalne są 2 nieusprawiedliwione nieobecności; każda kolejna obniża ocenę końcową o 0,5. Usprawiedliwione nieobecności nie obniżają oceny.
 
 ### Wymagania i ich realizacja
 
@@ -41,7 +39,7 @@ Na pustej bazie aplikacja tworzy konta demonstracyjne:
 | Rola | Login | Hasło |
 |---|---|---|
 | Administrator | `admin` | `admin123` |
-| Pracownik | `bartender` | `emp123` |
+
 | Klient | `anna` | `anna123` |
 
 Konto Anny ma 120 punktów, konto pracownika 50. Hasła są przechowywane w bazie w postaci skrótów BCrypt. Konta są dodawane automatycznie przy pierwszym uruchomieniu na pustej bazie.
