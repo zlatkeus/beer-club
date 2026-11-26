@@ -38,7 +38,16 @@ Projekt powinien spełniać powyższe wymagania niezależnie od wybranego tematu
 
 Przy dodawaniu piwa administrator może podać adres zdjęcia (URL) lub ścieżkę do pliku w `src/main/resources/static`, np. `/images/beers/ipa.png`. Katalog wyświetla zapisane zdjęcie. W projekcie znajdują się wygenerowane przykładowe zdjęcia piw.
 
-Rejestracja publiczna tworzy wyłącznie konto klienta. Rola administratora nie jest wybierana w formularzu rejestracji. Na pustej bazie tworzone jest konto demonstracyjne administratora: `admin` / `admin123`.
+Rejestracja publiczna tworzy wyłącznie konto klienta. Rola administratora nie jest wybierana w formularzu rejestracji.
+
+Na nowej, pustej bazie przy pierwszym uruchomieniu automatycznie tworzone są konta demonstracyjne:
+
+| Rola | Login | Hasło |
+|---|---|---|
+| Administrator | `admin` | `admin123` |
+| Klient | `anna` | `anna123` |
+
+Konto Anny startuje ze 120 punktami. Dane kont są dodawane przez aplikację przy inicjalizacji pustej bazy — osobny skrypt ani ręczne tworzenie konta nie są potrzebne.
 
 ## Logika biznesowa i cykl życia procesów (Business Flow & Statuses)
 
@@ -178,7 +187,7 @@ main
 ---
 
 ## Stack technologiczny
-- **Backend:** Java 17, Spring Boot, Spring Data MongoDB, Spring Security, JWT
+- **Backend:** Java 21, Spring Boot, Spring Data MongoDB, Spring Security, JWT
 - **Baza danych:** MongoDB
 - **Frontend:** Vaadin
 - **API & Dokumentacja:** REST API + JSON, OpenAPI / Swagger
@@ -192,17 +201,23 @@ main
 ### Wymagania wstępne
 - Docker Desktop z Docker Compose
 
-### Uruchomienie aplikacji i bazy
-W katalogu projektu uruchom jedną komendę:
-```bash
+### Pierwsze uruchomienie
+Sklonuj repozytorium i uruchom aplikację z jego katalogu:
+```powershell
+git clone https://github.com/zlatkeus/beer-club.git
+cd beer-club
 docker compose up --build
 ```
-Docker sam buduje aplikację na Java 21, uruchamia MongoDB i po jej gotowości uruchamia backend. Aplikacja będzie dostępna pod adresem http://localhost:8080. MongoDB jest dostępna z komputera na porcie `27018`.
+Docker buduje aplikację na Java 21, uruchamia MongoDB 9.0 i po jej gotowości uruchamia backend. Lokalna instalacja Java nie jest wymagana. Aplikacja dostępna jest pod adresem http://localhost:8080.
 
-Zatrzymanie: naciśnij `Ctrl+C`. Dane MongoDB są zachowywane w Docker volume, więc pozostaną po ponownym uruchomieniu.
+Na nowym wolumenie MongoDB aplikacja automatycznie dodaje piwa, kupony i konta demo opisane wyżej. Zaloguj się jako `admin`, aby zarządzać piwami i kuponami, albo jako `anna`, aby korzystać ze strony klienta.
+
+Zatrzymanie: naciśnij `Ctrl+C`. Dane MongoDB są zachowywane w Docker volume, więc pozostaną po ponownym uruchomieniu. Następne uruchomienie z katalogu repozytorium: `docker compose up`.
+
+Compose udostępnia MongoDB na porcie `27018`, aby nie kolidowała z bazą działającą lokalnie na porcie `27017`.
 
 ### Uruchomienie aplikacji bez Dockera
-Wymaga lokalnego JDK 21 lub nowszego i działającej MongoDB na porcie `27017`:
+Opcjonalnie wymaga lokalnego JDK 21 lub nowszego i działającej MongoDB na porcie `27017`:
 ```bash
 ./gradlew bootRun
 ```
@@ -213,7 +228,7 @@ Po uruchomieniu aplikacji dokumentacja i testowanie endpointów dostępne są po
 - **Specyfikacja OpenAPI JSON:** http://localhost:8080/v3/api-docs
 
 ### Uruchomienie testów
-Wymaga JDK 21 lub nowszego:
+Wymaga JDK 21 lub nowszego oraz MongoDB dostępnej na porcie `27017`:
 ```bash
 ./gradlew test
 ```
