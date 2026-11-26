@@ -15,26 +15,33 @@ import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.FlexLayout;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import pl.beerclub.beer_club.dto.CouponResponseDto;
 import pl.beerclub.beer_club.dto.CouponTemplateResponseDto;
+import pl.beerclub.beer_club.dto.PointBalanceDto;
 import pl.beerclub.beer_club.dto.RedeemCouponRequest;
 import pl.beerclub.beer_club.service.CouponService;
+import pl.beerclub.beer_club.service.LoyaltyService;
+import pl.beerclub.beer_club.service.UserService;
 
 import java.util.List;
+import java.util.Optional;
 
 @Route(value = "coupons", layout = MainLayout.class)
 @PageTitle("Katalog Kuponów | Beer Club")
 public class CouponsView extends VerticalLayout {
 
     private final CouponService couponService;
-    private final TextField emailInput = new TextField("Twoje konto (e-mail)");
+    private final LoyaltyService loyaltyService;
+    private final UserService userService;
     private final FlexLayout cardsLayout = new FlexLayout();
+    private final Span pointsBadge = new Span();
 
-    public CouponsView(CouponService couponService) {
+    public CouponsView(CouponService couponService, LoyaltyService loyaltyService, UserService userService) {
         this.couponService = couponService;
+        this.loyaltyService = loyaltyService;
+        this.userService = userService;
 
         setSizeFull();
         setPadding(true);
@@ -42,15 +49,44 @@ public class CouponsView extends VerticalLayout {
 
         add(new H2("🎁 Wymieniaj punkty na kupony i nagrody"));
 
-        emailInput.setValue("anna@gmail.com");
-        emailInput.setWidth("280px");
+        Optional<String> userEmailOpt = UiSession.resolveEmail(userService);
+        if (userEmailOpt.isPresent()) {
+            String email = userEmailOpt.get();
+
+            pointsBadge.getElement().getThemeList().add("badge");
+            pointsBadge.getStyle()
+                    .set("font-size", "var(--lumo-font-size-m)")
+                    .set("font-weight", "bold")
+                    .set("color", "#92400e")
+                    .set("background", "#fef3c7");
+
+            refreshUserPoints(email);
+
+            add(pointsBadge);
+        } else {
+            Paragraph info = new Paragraph("Zaloguj się, aby wymieniać zgromadzone punkty na nagrody i kody rabatowe.");
+            Button loginBtn = new Button("Zaloguj się", e -> UI.getCurrent().navigate("login"));
+            loginBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+            HorizontalLayout guestBar = new HorizontalLayout(info, loginBtn);
+            guestBar.setAlignItems(Alignment.CENTER);
+            add(guestBar);
+        }
 
         cardsLayout.setFlexWrap(FlexLayout.FlexWrap.WRAP);
         cardsLayout.getStyle().set("gap", "var(--lumo-space-m)");
 
-        add(emailInput, cardsLayout);
+        add(cardsLayout);
 
         loadCoupons();
+    }
+
+    private void refreshUserPoints(String email) {
+        try {
+            PointBalanceDto balance = loyaltyService.getBalance(email);
+            pointsBadge.setText("Twoje punkty: " + balance.points() + " ⭐");
+        } catch (Exception ex) {
+            pointsBadge.setText("Twoje punkty: 0 ⭐");
+        }
     }
 
     private void loadCoupons() {
@@ -95,15 +131,19 @@ public class CouponsView extends VerticalLayout {
     }
 
     private void redeemCoupon(CouponTemplateResponseDto template) {
-        String email = emailInput.getValue();
-        if (email == null || email.isBlank()) {
-            Notification.show("Wprowadź adres e-mail!", 3000, Notification.Position.MIDDLE)
+        Optional<String> userEmailOpt = UiSession.resolveEmail(userService);
+        if (userEmailOpt.isEmpty()) {
+            Notification.show("Musisz się zalogować, aby wymienić punkty!", 3000, Notification.Position.MIDDLE)
                     .addThemeVariants(NotificationVariant.LUMO_ERROR);
+            UI.getCurrent().navigate("login");
             return;
         }
 
+        String email = userEmailOpt.get();
+
         try {
             CouponResponseDto coupon = couponService.redeemCoupon(new RedeemCouponRequest(email, template.id()));
+            refreshUserPoints(email);
             showRedemptionSuccessDialog(coupon);
         } catch (Exception ex) {
             Notification.show("Błąd wymiany: " + ex.getMessage(), 4000, Notification.Position.MIDDLE)

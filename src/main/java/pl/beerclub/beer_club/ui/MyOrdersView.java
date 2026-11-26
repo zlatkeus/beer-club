@@ -1,36 +1,40 @@
 package pl.beerclub.beer_club.ui;
 
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.H4;
+import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import pl.beerclub.beer_club.dto.OrderItemDto;
 import pl.beerclub.beer_club.dto.OrderResponseDto;
 import pl.beerclub.beer_club.model.OrderStatus;
 import pl.beerclub.beer_club.service.OrderService;
+import pl.beerclub.beer_club.service.UserService;
 
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Optional;
 
 @Route(value = "orders", layout = MainLayout.class)
 @PageTitle("Moje Zamówienia | Beer Club")
 public class MyOrdersView extends VerticalLayout {
 
     private final OrderService orderService;
+    private final UserService userService;
     private final Grid<OrderResponseDto> grid = new Grid<>();
-    private final TextField emailFilter = new TextField("Filtruj wg e-mail");
 
-    public MyOrdersView(OrderService orderService) {
+    public MyOrdersView(OrderService orderService, UserService userService) {
         this.orderService = orderService;
+        this.userService = userService;
 
         setSizeFull();
         setPadding(true);
@@ -38,17 +42,26 @@ public class MyOrdersView extends VerticalLayout {
 
         add(new H2("📋 Historia Twoich Zamówień"));
 
-        emailFilter.setValue("anna@gmail.com");
-        emailFilter.setWidth("280px");
+        Optional<String> userEmailOpt = UiSession.resolveEmail(userService);
+        if (userEmailOpt.isEmpty()) {
+            VerticalLayout notLoggedIn = new VerticalLayout();
+            notLoggedIn.setPadding(false);
+            notLoggedIn.add(new Paragraph("Zaloguj się, aby zobaczyć historię swoich zamówień."));
+            Button loginBtn = new Button("Zaloguj się", e -> UI.getCurrent().navigate("login"));
+            loginBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+            notLoggedIn.add(loginBtn);
+            add(notLoggedIn);
+            return;
+        }
 
-        Button refreshBtn = new Button("Odśwież", VaadinIcon.REFRESH.create(), e -> loadOrders());
-        HorizontalLayout filterRow = new HorizontalLayout(emailFilter, refreshBtn);
-        filterRow.setAlignItems(Alignment.BASELINE);
+        String email = userEmailOpt.get();
+
+        Button refreshBtn = new Button("Odśwież", VaadinIcon.REFRESH.create(), e -> loadOrders(email));
 
         configureGrid();
-        add(filterRow, grid);
+        add(refreshBtn, grid);
 
-        loadOrders();
+        loadOrders(email);
     }
 
     private void configureGrid() {
@@ -107,10 +120,9 @@ public class MyOrdersView extends VerticalLayout {
         dialog.open();
     }
 
-    private void loadOrders() {
-        String email = emailFilter.getValue();
+    private void loadOrders(String email) {
         List<OrderResponseDto> orders = orderService.getAllOrders().stream()
-                .filter(o -> email.isBlank() || (o.userEmail() != null && o.userEmail().equalsIgnoreCase(email)))
+                .filter(o -> o.userEmail() != null && o.userEmail().equalsIgnoreCase(email))
                 .toList();
         grid.setItems(orders);
     }

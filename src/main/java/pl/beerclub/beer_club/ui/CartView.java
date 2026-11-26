@@ -14,9 +14,9 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
+import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.component.textfield.EmailField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
@@ -28,8 +28,10 @@ import pl.beerclub.beer_club.dto.OrderResponseDto;
 import pl.beerclub.beer_club.service.CartService;
 import pl.beerclub.beer_club.service.CouponService;
 import pl.beerclub.beer_club.service.OrderService;
+import pl.beerclub.beer_club.service.UserService;
 
 import java.util.List;
+import java.util.Optional;
 
 @Route(value = "cart", layout = MainLayout.class)
 @PageTitle("Koszyk | Beer Club")
@@ -38,6 +40,7 @@ public class CartView extends VerticalLayout {
     private final CartService cartService;
     private final OrderService orderService;
     private final CouponService couponService;
+    private final UserService userService;
 
     private final Grid<CartService.CartItem> grid = new Grid<>();
     private final Paragraph subtotalLabel = new Paragraph();
@@ -49,16 +52,16 @@ public class CartView extends VerticalLayout {
     private final Button inlineRemoveBtn = new Button("Usuń kod", VaadinIcon.CLOSE_CIRCLE.create());
     private final Span inlineCouponMsg = new Span();
 
-    private final EmailField emailField = new EmailField("Adres e-mail klienta");
     private final Button checkoutBtn = new Button("Przejdź do kasy i opłać", VaadinIcon.ARROW_RIGHT.create());
 
     private CouponValidationResponseDto appliedCoupon = null;
     private double calculatedDiscount = 0.0;
 
-    public CartView(CartService cartService, OrderService orderService, CouponService couponService) {
+    public CartView(CartService cartService, OrderService orderService, CouponService couponService, UserService userService) {
         this.cartService = cartService;
         this.orderService = orderService;
         this.couponService = couponService;
+        this.userService = userService;
 
         setSizeFull();
         setPadding(true);
@@ -80,9 +83,6 @@ public class CartView extends VerticalLayout {
         VerticalLayout summaryCard = createSummaryCard();
         VerticalLayout inlineCouponSection = createInlineCouponSection();
 
-        emailField.setValue("anna@gmail.com");
-        emailField.setWidth("320px");
-
         checkoutBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SUCCESS);
         checkoutBtn.addClickListener(e -> startCheckoutFlow());
 
@@ -98,7 +98,14 @@ public class CartView extends VerticalLayout {
 
         refresh();
 
-        add(grid, summaryCard, inlineCouponSection, emailField, actions);
+        Optional<String> userEmailOpt = UiSession.resolveEmail(userService);
+        if (userEmailOpt.isPresent()) {
+            add(grid, summaryCard, inlineCouponSection, actions);
+        } else {
+            Span loginNotice = new Span("ℹ️ Do finalizacji zamówienia wymagane jest logowanie. Produkty w koszyku zostaną zachowane.");
+            loginNotice.getStyle().set("color", "var(--lumo-secondary-text-color)").set("font-size", "var(--lumo-font-size-s)");
+            add(grid, summaryCard, inlineCouponSection, loginNotice, actions);
+        }
     }
 
     private void configureGrid() {
@@ -294,13 +301,19 @@ public class CartView extends VerticalLayout {
     }
 
     private void startCheckoutFlow() {
-        String email = emailField.getValue();
-        if (email == null || email.isBlank()) {
-            Notification.show("Podaj poprawny adres e-mail klienta", 3000, Notification.Position.MIDDLE)
-                    .addThemeVariants(NotificationVariant.LUMO_ERROR);
+        Optional<String> userEmailOpt = UiSession.resolveEmail(userService);
+        if (userEmailOpt.isEmpty()) {
+            Notification notification = Notification.show(
+                    "Nie jesteś zalogowany! Aby złożyć zamówienie i dokonać płatności, zaloguj się lub zarejestruj konto.",
+                    4000,
+                    Notification.Position.MIDDLE
+            );
+            notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
+            UI.getCurrent().navigate("login");
             return;
         }
 
+        String email = userEmailOpt.get();
         if (appliedCoupon != null) {
             // Already applied directly
             executeOrder(email, appliedCoupon.code());
@@ -316,7 +329,7 @@ public class CartView extends VerticalLayout {
     private void openWindow1_Question(String email) {
         Dialog dialog = new Dialog();
         dialog.setHeaderTitle("Kasa: Płatność za zamówienie");
-        dialog.setWidth("580px");
+        dialog.setWidth("600px");
 
         VerticalLayout layout = new VerticalLayout();
         layout.setPadding(true);
@@ -348,22 +361,27 @@ public class CartView extends VerticalLayout {
         yesBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SUCCESS);
 
         HorizontalLayout row1 = new HorizontalLayout(noBtn, yesBtn);
-        row1.getStyle().set("justify-content", "center");
         row1.setWidthFull();
+        row1.setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
+        row1.setAlignItems(FlexComponent.Alignment.CENTER);
+        row1.getStyle().set("justify-content", "center").set("flex-wrap", "nowrap").set("gap", "12px");
 
         // Rząd 2: Wróć do koszyka (dokładnie po środku pod 1 rzędem)
         Button cancelBtn = new Button("Wróć do koszyka", e -> dialog.close());
         cancelBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
 
         HorizontalLayout row2 = new HorizontalLayout(cancelBtn);
-        row2.getStyle().set("justify-content", "center");
         row2.setWidthFull();
+        row2.setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
+        row2.setAlignItems(FlexComponent.Alignment.CENTER);
+        row2.getStyle().set("justify-content", "center");
 
         VerticalLayout footerContainer = new VerticalLayout(row1, row2);
         footerContainer.setPadding(false);
         footerContainer.setSpacing(true);
         footerContainer.setWidthFull();
-        footerContainer.setAlignItems(Alignment.CENTER);
+        footerContainer.setAlignItems(FlexComponent.Alignment.CENTER);
+        footerContainer.getStyle().set("width", "100%").set("align-items", "center");
 
         dialog.getFooter().add(footerContainer);
         dialog.open();

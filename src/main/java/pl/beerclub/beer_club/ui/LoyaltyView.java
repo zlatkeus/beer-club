@@ -1,6 +1,8 @@
 package pl.beerclub.beer_club.ui;
 
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
@@ -10,28 +12,30 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import pl.beerclub.beer_club.dto.PointBalanceDto;
 import pl.beerclub.beer_club.dto.PointTransactionDto;
 import pl.beerclub.beer_club.model.PointTransactionType;
 import pl.beerclub.beer_club.service.LoyaltyService;
+import pl.beerclub.beer_club.service.UserService;
 
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Optional;
 
 @Route(value = "loyalty", layout = MainLayout.class)
 @PageTitle("Punkty Lojalnościowe | Beer Club")
 public class LoyaltyView extends VerticalLayout {
 
     private final LoyaltyService loyaltyService;
+    private final UserService userService;
     private final H1 balanceCounter = new H1("0");
     private final Grid<PointTransactionDto> historyGrid = new Grid<>();
-    private final TextField emailInput = new TextField("Konto klienta (e-mail)");
 
-    public LoyaltyView(LoyaltyService loyaltyService) {
+    public LoyaltyView(LoyaltyService loyaltyService, UserService userService) {
         this.loyaltyService = loyaltyService;
+        this.userService = userService;
 
         setSizeFull();
         setPadding(true);
@@ -39,19 +43,28 @@ public class LoyaltyView extends VerticalLayout {
 
         add(new H2("⭐ Program Lojalnościowy Beer Club"));
 
-        emailInput.setValue("anna@gmail.com");
-        emailInput.setWidth("280px");
+        Optional<String> userEmailOpt = UiSession.resolveEmail(userService);
+        if (userEmailOpt.isEmpty()) {
+            VerticalLayout notLoggedIn = new VerticalLayout();
+            notLoggedIn.setPadding(false);
+            notLoggedIn.add(new Paragraph("Zaloguj się, aby sprawdzić stan swoich punktów lojalnościowych i historię operacji."));
+            Button loginBtn = new Button("Zaloguj się", e -> UI.getCurrent().navigate("login"));
+            loginBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+            notLoggedIn.add(loginBtn);
+            add(notLoggedIn);
+            return;
+        }
 
-        Button refreshBtn = new Button("Sprawdź", VaadinIcon.REFRESH.create(), e -> loadData());
-        HorizontalLayout userRow = new HorizontalLayout(emailInput, refreshBtn);
-        userRow.setAlignItems(Alignment.BASELINE);
+        String email = userEmailOpt.get();
+
+        Button refreshBtn = new Button("Odśwież", VaadinIcon.REFRESH.create(), e -> loadData(email));
 
         VerticalLayout balanceCard = createBalanceCard();
         configureHistoryGrid();
 
-        add(userRow, balanceCard, new H3("📜 Historia punktów"), historyGrid);
+        add(refreshBtn, balanceCard, new H3("📜 Historia punktów"), historyGrid);
 
-        loadData();
+        loadData(email);
     }
 
     private VerticalLayout createBalanceCard() {
@@ -118,8 +131,7 @@ public class LoyaltyView extends VerticalLayout {
         historyGrid.addColumn(PointTransactionDto::description).setHeader("Opis operacji").setFlexGrow(2);
     }
 
-    private void loadData() {
-        String email = emailInput.getValue();
+    private void loadData(String email) {
         if (email == null || email.isBlank()) return;
 
         try {

@@ -142,4 +142,34 @@ class OrderServiceTest {
         assertEquals(OrderStatus.COMPLETED, updated.status());
         verify(loyaltyService).awardPointsForOrder(order);
     }
+
+    @Test
+    @DisplayName("Should successfully apply fixed coupon discount when creating order")
+    void shouldApplyFixedCouponDiscount() {
+        CreateOrderRequest request = new CreateOrderRequest(
+                "anna@gmail.com",
+                List.of(new CreateOrderItemRequest("b1", 2)),
+                "COUPON-FIXED-10"
+        );
+
+        pl.beerclub.beer_club.model.Coupon coupon = new pl.beerclub.beer_club.model.Coupon(
+                "COUPON-FIXED-10", "tpl-1", "10 PLN off", "Discount", 10, "FIXED_AMOUNT", 10.0, "anna@gmail.com"
+        );
+
+        when(beerRepository.findById("b1")).thenReturn(Optional.of(beer1));
+        when(userRepository.findByEmail("anna@gmail.com")).thenReturn(Optional.of(testUser));
+        when(couponRepository.findByCode("COUPON-FIXED-10")).thenReturn(Optional.of(coupon));
+        when(orderRepository.save(any(Order.class))).thenAnswer(inv -> {
+            Order o = inv.getArgument(0);
+            if (o.getId() == null) o.setId("ord-disc");
+            return o;
+        });
+        when(orderItemRepository.saveAll(anyList())).thenAnswer(inv -> inv.getArgument(0));
+
+        OrderResponseDto response = orderService.createOrder(request);
+
+        assertNotNull(response);
+        // 2 * 14.50 = 29.00 - 10.00 = 19.00
+        assertEquals(19.00, response.totalPrice(), 0.001);
+    }
 }
