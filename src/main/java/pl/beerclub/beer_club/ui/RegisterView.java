@@ -3,6 +3,7 @@ package pl.beerclub.beer_club.ui;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.EmailField;
@@ -33,6 +34,7 @@ public class RegisterView extends VerticalLayout {
         });
         H2 title = new H2("Utwórz konto");
         title.addClassName("page-title");
-        add(title, name, username, email, password, register, new Anchor("login", "Masz już konto? Zaloguj się"));
+        add(title, new Paragraph("Nowe konto otrzymuje rolę klienta."), name, username, email, password,
+                register, new Anchor("login", "Masz już konto? Zaloguj się"));
     }
 }

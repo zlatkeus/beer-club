@@ -81,7 +81,9 @@ public class OrderServiceImpl implements OrderService {
 
         Order order = new Order();
         order.setUser(user);
-        order.setStatus(OrderStatus.SUBMITTED);
+        // Placing an order in this simple version also confirms its purchase.
+        // This lets the client earn loyalty points without an employee workflow.
+        order.setStatus(OrderStatus.COMPLETED);
         order.setCreatedAt(LocalDateTime.now());
 
         Order savedOrder = orderRepository.save(order);
@@ -112,6 +114,7 @@ public class OrderServiceImpl implements OrderService {
         }
 
         savedOrder = orderRepository.save(savedOrder);
+        loyaltyService.awardPointsForOrder(savedOrder);
 
         return toOrderResponseDto(savedOrder);
     }

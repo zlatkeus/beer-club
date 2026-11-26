@@ -20,10 +20,8 @@ import pl.beerclub.beer_club.repository.UserRepository;
 import pl.beerclub.beer_club.security.JwtUtils;
 import pl.beerclub.beer_club.security.UserDetailsImpl;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 @RestController
@@ -87,29 +85,9 @@ public class AuthController {
                 registerRequest.getName()
         );
 
-        Set<String> strRoles = registerRequest.getRoles();
-        Set<Role> roles = new HashSet<>();
-
-        if (strRoles == null || strRoles.isEmpty()) {
-            roles.add(Role.ROLE_CLIENT);
-        } else {
-            strRoles.forEach(role -> {
-                switch (role.toUpperCase()) {
-                    case "ADMIN":
-                    case "ROLE_ADMIN":
-                        roles.add(Role.ROLE_ADMIN);
-                        break;
-                    case "EMPLOYEE":
-                    case "ROLE_EMPLOYEE":
-                        roles.add(Role.ROLE_EMPLOYEE);
-                        break;
-                    default:
-                        roles.add(Role.ROLE_CLIENT);
-                }
-            });
-        }
-
-        user.setRoles(roles);
+        // Public registration always creates a client account. Roles supplied by the
+        // request must never grant administrative privileges.
+        user.setRoles(java.util.Set.of(Role.ROLE_CLIENT));
         userRepository.save(user);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("message", "User registered successfully"));

@@ -67,7 +67,7 @@ class OrderServiceTest {
     }
 
     @Test
-    @DisplayName("Should create order successfully with SUBMITTED status and correct total price")
+    @DisplayName("Should complete a paid order and award loyalty points")
     void shouldCreateOrderSuccessfully() {
         CreateOrderRequest request = new CreateOrderRequest(
                 "anna@gmail.com",
@@ -103,7 +103,7 @@ class OrderServiceTest {
         assertNotNull(response);
         assertEquals("ord-123", response.id());
         assertEquals("anna@gmail.com", response.userEmail());
-        assertEquals(OrderStatus.SUBMITTED, response.status());
+        assertEquals(OrderStatus.COMPLETED, response.status());
         assertEquals(2, response.items().size());
 
         // 2 * 14.50 + 1 * 18.00 = 29.00 + 18.00 = 47.00
@@ -111,6 +111,7 @@ class OrderServiceTest {
 
         verify(orderRepository, times(2)).save(any(Order.class));
         verify(orderItemRepository, times(1)).saveAll(anyList());
+        verify(loyaltyService).awardPointsForOrder(any(Order.class));
     }
 
     @Test

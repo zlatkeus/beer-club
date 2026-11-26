@@ -7,6 +7,7 @@ import org.springframework.web.client.RestClient;
 import pl.beerclub.beer_club.dto.AuthResponse;
 import pl.beerclub.beer_club.dto.LoginRequest;
 import pl.beerclub.beer_club.dto.RegisterRequest;
+import pl.beerclub.beer_club.dto.CreateCouponTemplateRequest;
 import pl.beerclub.beer_club.model.Beer;
 
 import java.util.List;
@@ -35,5 +36,15 @@ public class ApiClient {
     public Map<?, ?> profile(String token) {
         return client.get().uri("/api/users/me").headers(h -> h.setBearerAuth(token)).retrieve()
                 .body(new ParameterizedTypeReference<>() { });
+    }
+
+    public void createBeer(String token, Beer beer) {
+        client.post().uri("/api/admin/beers").headers(h -> h.setBearerAuth(token))
+                .contentType(MediaType.APPLICATION_JSON).body(beer).retrieve().toBodilessEntity();
+    }
+
+    public void createCoupon(String token, CreateCouponTemplateRequest coupon) {
+        client.post().uri("/api/admin/coupons").headers(h -> h.setBearerAuth(token))
+                .contentType(MediaType.APPLICATION_JSON).body(coupon).retrieve().toBodilessEntity();
     }
 }

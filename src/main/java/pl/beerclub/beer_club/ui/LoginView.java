@@ -13,7 +13,7 @@ import com.vaadin.flow.router.QueryParameters;
 import com.vaadin.flow.component.UI;
 import pl.beerclub.beer_club.dto.AuthResponse;
 
-@Route(value = "login", layout = MainLayout.class)
+@Route("login")
 @PageTitle("Logowanie | Beer Club")
 public class LoginView extends VerticalLayout {
     public LoginView(ApiClient api) {
@@ -26,8 +26,8 @@ public class LoginView extends VerticalLayout {
         Button login = new Button("Zaloguj się", event -> {
             try {
                 AuthResponse response = api.login(username.getValue(), password.getValue());
-                UiSession.signIn(response.getToken(), response.getUsername());
-                UI.getCurrent().navigate("profile");
+                UiSession.signIn(response.getToken(), response.getUsername(), response.getRoles());
+                UI.getCurrent().navigate(UiSession.isAdmin() ? "admin" : "profile");
             } catch (Exception e) {
                 Notification.show("Logowanie nie powiodło się. Sprawdź nazwę użytkownika i hasło.");
             }

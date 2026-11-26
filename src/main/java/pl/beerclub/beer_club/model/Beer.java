@@ -11,6 +11,7 @@ public class Beer {
     private String description;
     private double price;
     private String type;
+    private String imageUrl;
     private double alcohol;
     private int volumeMl;
     private boolean available;
@@ -26,6 +27,12 @@ public class Beer {
         this.alcohol = alcohol;
         this.volumeMl = volumeMl;
         this.available = available;
+    }
+
+    public Beer(String name, String description, double price, String type, double alcohol, int volumeMl,
+                boolean available, String imageUrl) {
+        this(name, description, price, type, alcohol, volumeMl, available);
+        this.imageUrl = imageUrl;
     }
 
     public Beer(String id, String name, String description, double price, String type, double alcohol, int volumeMl, boolean available) {
@@ -77,6 +84,14 @@ public class Beer {
 
     public void setType(String type) {
         this.type = type;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 
     public double getAlcohol() {

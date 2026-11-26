@@ -14,6 +14,7 @@ import pl.beerclub.beer_club.model.User;
 import pl.beerclub.beer_club.repository.UserRepository;
 
 import java.util.Set;
+import java.util.UUID;
 
 import static org.hamcrest.Matchers.notNullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -94,5 +95,29 @@ class AuthControllerTest {
                         .content(duplicateRegisterJson))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Username is already taken"));
+    }
+
+    @Test
+    @DisplayName("Public registration always creates a client, even if admin role is requested")
+    void registrationCannotCreateAdmin() throws Exception {
+        String username = "role-test-" + UUID.randomUUID();
+        String email = username + "@beerclub.pl";
+        String registerJson = """
+                {
+                    "username": "%s",
+                    "email": "%s",
+                    "password": "password123",
+                    "name": "Role Test",
+                    "roles": ["ROLE_ADMIN", "ROLE_EMPLOYEE"]
+                }
+                """.formatted(username, email);
+
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(registerJson))
+                .andExpect(status().isCreated());
+
+        User createdUser = userRepository.findByUsername(username).orElseThrow();
+        org.junit.jupiter.api.Assertions.assertEquals(Set.of(Role.ROLE_CLIENT), createdUser.getRoles());
     }
 }

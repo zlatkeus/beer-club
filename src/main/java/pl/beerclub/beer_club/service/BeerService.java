@@ -38,6 +38,7 @@ public class BeerService {
             existingBeer.setDescription(beerDetails.getDescription());
             existingBeer.setPrice(beerDetails.getPrice());
             existingBeer.setType(beerDetails.getType());
+            existingBeer.setImageUrl(beerDetails.getImageUrl());
             existingBeer.setAlcohol(beerDetails.getAlcohol());
             existingBeer.setVolumeMl(beerDetails.getVolumeMl());
             existingBeer.setAvailable(beerDetails.isAvailable());
