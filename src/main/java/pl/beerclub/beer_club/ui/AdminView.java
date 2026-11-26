@@ -103,6 +103,24 @@ public class AdminView extends VerticalLayout implements BeforeEnterObserver {
         add(exportUsers, importUsers, new Paragraph(
                 "Eksport nie zawiera haseł. Przy imporcie nowego użytkownika dodaj pole password (min. 8 znaków). "
                         + "Dla istniejącego użytkownika hasło można pominąć."));
+
+        add(new H3("Zamówienia"));
+        Anchor exportOrders = jsonDownload("orders.json", "Eksportuj zamówienia", () -> api.exportOrders(UiSession.token()));
+        Upload importOrders = jsonUpload("Importuj zamówienia", "Zamówienia zaimportowane z pliku JSON.",
+                json -> api.importOrders(UiSession.token(), json));
+        add(exportOrders, importOrders);
+
+        add(new H3("Kupony"));
+        Anchor exportCoupons = jsonDownload("coupons.json", "Eksportuj kupony", () -> api.exportCoupons(UiSession.token()));
+        Upload importCoupons = jsonUpload("Importuj kupony", "Kupony zaimportowane z pliku JSON.",
+                json -> api.importCoupons(UiSession.token(), json));
+        add(exportCoupons, importCoupons);
+
+        add(new H3("Historia punktów lojalnościowych"));
+        Anchor exportPoints = jsonDownload("points.json", "Eksportuj historię punktów", () -> api.exportPoints(UiSession.token()));
+        Upload importPoints = jsonUpload("Importuj historię punktów", "Historia punktów zaimportowana z pliku JSON.",
+                json -> api.importPoints(UiSession.token(), json));
+        add(exportPoints, importPoints);
     }
 
     private NumberField number(String label) {
