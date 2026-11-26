@@ -97,6 +97,29 @@ class BeerServiceTest {
     }
 
     @Test
+    @DisplayName("Should import a beer with a new ID")
+    void shouldImportBeerAndIgnoreOldId() {
+        Beer importedBeer = new Beer("old-id", "Imported Pilsner", "Imported", 12.0, "Pilsner", 4.5, 500, true);
+        when(beerRepository.saveAll(anyList())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        List<Beer> result = beerService.importBeers(List.of(importedBeer));
+
+        assertEquals(1, result.size());
+        assertNull(importedBeer.getId());
+        verify(beerRepository).saveAll(List.of(importedBeer));
+    }
+
+    @Test
+    @DisplayName("Should reject invalid beer import before saving any beers")
+    void shouldRejectInvalidBeerImport() {
+        Beer validBeer = new Beer("Good beer", "Valid", 10.0, "Lager", 5.0, 500, true);
+        Beer invalidBeer = new Beer("", "Invalid", -1.0, "", 5.0, 500, true);
+
+        assertThrows(IllegalArgumentException.class, () -> beerService.importBeers(List.of(validBeer, invalidBeer)));
+        verify(beerRepository, never()).saveAll(anyList());
+    }
+
+    @Test
     @DisplayName("Should update beer when it exists")
     void shouldUpdateBeerWhenExists() {
         Beer updateDetails = new Beer(null, "Updated Name", "Updated Desc", 20.00, "IPA", 6.0, 330, false);

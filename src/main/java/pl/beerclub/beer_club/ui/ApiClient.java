@@ -47,4 +47,24 @@ public class ApiClient {
         client.post().uri("/api/admin/coupons").headers(h -> h.setBearerAuth(token))
                 .contentType(MediaType.APPLICATION_JSON).body(coupon).retrieve().toBodilessEntity();
     }
+
+    public String exportBeers(String token) {
+        return client.get().uri("/api/admin/data/beers/export").headers(h -> h.setBearerAuth(token))
+                .retrieve().body(String.class);
+    }
+
+    public void importBeers(String token, String json) {
+        client.post().uri("/api/admin/data/beers/import").headers(h -> h.setBearerAuth(token))
+                .contentType(MediaType.APPLICATION_JSON).body(json).retrieve().toBodilessEntity();
+    }
+
+    public String exportUsers(String token) {
+        return client.get().uri("/api/admin/data/users/export").headers(h -> h.setBearerAuth(token))
+                .retrieve().body(String.class);
+    }
+
+    public void importUsers(String token, String json) {
+        client.post().uri("/api/admin/data/users/import").headers(h -> h.setBearerAuth(token))
+                .contentType(MediaType.APPLICATION_JSON).body(json).retrieve().toBodilessEntity();
+    }
 }

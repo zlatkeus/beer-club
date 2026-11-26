@@ -160,6 +160,26 @@ Punkty lojalnościowe ──► Wymiana ──► ACTIVE (kod) ──► USED (r
 - `POST /api/admin/beers` — dodanie nowego piwa (Admin)
 - `PUT /api/admin/beers/{id}` — edycja piwa (Admin)
 - `DELETE /api/admin/beers/{id}` — usunięcie piwa (Admin)
+- `GET /api/admin/data/beers/export` — pobranie katalogu piw jako `beers.json` (Admin)
+- `POST /api/admin/data/beers/import` — import katalogu z pliku JSON; istniejące ID są ignorowane (Admin)
+- `GET /api/admin/data/users/export` — pobranie profili użytkowników jako `users.json` bez haseł (Admin)
+- `POST /api/admin/data/users/import` — import lub aktualizacja profili użytkowników z JSON (Admin)
+
+Import i eksport są dostępne również w panelu administratora. Przy imporcie użytkowników rekord jest dopasowywany po loginie: istniejący profil można aktualizować bez zmiany hasła, a dla nowego konta wymagane jest pole `password` o długości co najmniej 8 znaków. Eksport nigdy nie zawiera haseł ani ich skrótów.
+
+Przykładowy rekord nowego użytkownika w importowanym pliku `users.json`:
+```json
+[
+  {
+    "username": "jan",
+    "email": "jan@example.com",
+    "name": "Jan Kowalski",
+    "points": 0,
+    "roles": ["ROLE_CLIENT"],
+    "password": "new-password-123"
+  }
+]
+```
 
 ### Osoba 2
 - `POST /api/orders` — utworzenie nowego zamówienia
