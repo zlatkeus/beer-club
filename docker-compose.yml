@@ -1,6 +1,6 @@
 services:
   mongodb:
-    image: mongo:8
+    image: mongo:9.0
     restart: unless-stopped
     ports:
       - "27018:27017"
