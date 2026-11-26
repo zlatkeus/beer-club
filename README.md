@@ -16,6 +16,8 @@ System obsługuje konta użytkowników, katalog piw, zamówienia, naliczanie i w
 - **Klient** — przegląda ofertę piw, składa zamówienia, otrzymuje punkty za zakupy, sprawdza ich stan oraz wymienia je na kupony.
 - **Administrator** — dodaje piwa i kupony do katalogu.
 
+Przy dodawaniu piwa administrator może podać adres zdjęcia (URL) lub ścieżkę do pliku w `src/main/resources/static`, np. `/images/beers/ipa.png`. Katalog wyświetla zapisane zdjęcie. W projekcie znajdują się wygenerowane przykładowe zdjęcia piw.
+
 Rejestracja publiczna tworzy wyłącznie konto klienta. Rola administratora nie jest wybierana w formularzu rejestracji. Na pustej bazie tworzone jest konto demonstracyjne administratora: `admin` / `admin123`.
 
 ## Logika biznesowa i cykl życia procesów (Business Flow & Statuses)

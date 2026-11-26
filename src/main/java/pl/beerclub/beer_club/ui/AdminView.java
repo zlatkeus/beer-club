@@ -29,6 +29,9 @@ public class AdminView extends VerticalLayout implements BeforeEnterObserver {
         TextField beerName = new TextField("Nazwa piwa");
         TextArea beerDescription = new TextArea("Opis");
         TextField beerType = new TextField("Styl piwa");
+        TextField beerImage = new TextField("Link do zdjęcia");
+        beerImage.setPlaceholder("np. /images/beers/ipa.png albo adres https://...");
+        beerImage.setWidthFull();
         NumberField beerPrice = number("Cena (zł)");
         NumberField beerAlcohol = number("Alkohol (%)");
         NumberField beerVolume = number("Pojemność (ml)");
@@ -41,15 +44,15 @@ public class AdminView extends VerticalLayout implements BeforeEnterObserver {
             try {
                 api.createBeer(UiSession.token(), new Beer(beerName.getValue(), beerDescription.getValue(),
                         beerPrice.getValue(), beerType.getValue(), beerAlcohol.getValue(),
-                        beerVolume.getValue().intValue(), true));
+                        beerVolume.getValue().intValue(), true, beerImage.getValue()));
                 Notification.show("Piwo dodane do katalogu.");
                 beerName.clear(); beerDescription.clear(); beerType.clear(); beerPrice.clear();
-                beerAlcohol.clear(); beerVolume.clear();
+                beerAlcohol.clear(); beerVolume.clear(); beerImage.clear();
             } catch (Exception e) {
                 Notification.show("Nie udało się dodać piwa.");
             }
         });
-        add(beerName, beerDescription, beerType, beerPrice, beerAlcohol, beerVolume, addBeer,
+        add(beerName, beerDescription, beerType, beerImage, beerPrice, beerAlcohol, beerVolume, addBeer,
                 new H2("Dodaj kupon"));
 
         TextField couponName = new TextField("Nazwa kuponu");
