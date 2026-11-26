@@ -1,6 +1,5 @@
 package pl.beerclub.beer_club.ui;
 
-import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Paragraph;
@@ -31,9 +30,6 @@ public class ProfileView extends VerticalLayout {
         } catch (Exception e) {
             Notification.show("Nie udało się wczytać profilu.");
         }
-        add(new Anchor("beers", "Katalog piw"), new Button("Wyloguj się", event -> {
-            UiSession.signOut();
-            getUI().ifPresent(ui -> ui.navigate("login"));
-        }));
+        add(new Anchor("beers", "Katalog piw"));
     }
 }

@@ -9,13 +9,14 @@ import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.PageTitle;
-import com.vaadin.flow.router.QueryParameters;
+import com.vaadin.flow.router.BeforeEnterEvent;
+import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.component.UI;
 import pl.beerclub.beer_club.dto.AuthResponse;
 
 @Route("login")
 @PageTitle("Logowanie | Beer Club")
-public class LoginView extends VerticalLayout {
+public class LoginView extends VerticalLayout implements BeforeEnterObserver {
     public LoginView(ApiClient api) {
         addClassName("form-view");
         setWidth("360px");
@@ -35,5 +36,12 @@ public class LoginView extends VerticalLayout {
         H2 title = new H2("Witaj ponownie");
         title.addClassName("page-title");
         add(title, username, password, login, new Anchor("register", "Utwórz konto"), new Anchor("beers", "Katalog piw"));
+    }
+
+    @Override
+    public void beforeEnter(BeforeEnterEvent event) {
+        if (UiSession.token() != null) {
+            event.forwardTo(UiSession.isAdmin() ? "admin" : "profile");
+        }
     }
 }
