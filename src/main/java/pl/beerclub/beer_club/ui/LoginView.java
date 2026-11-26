@@ -26,8 +26,8 @@ public class LoginView extends VerticalLayout {
         Button login = new Button("Zaloguj się", event -> {
             try {
                 AuthResponse response = api.login(username.getValue(), password.getValue());
-                UiSession.signIn(response.getToken(), response.getUsername());
-                UI.getCurrent().navigate("profile");
+                UiSession.signIn(response.getToken(), response.getUsername(), response.getRoles());
+                UI.getCurrent().navigate(UiSession.isAdmin() ? "admin" : "profile");
             } catch (Exception e) {
                 Notification.show("Logowanie nie powiodło się. Sprawdź nazwę użytkownika i hasło.");
             }

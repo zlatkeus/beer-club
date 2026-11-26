@@ -14,22 +14,20 @@ System obsługuje konta użytkowników, katalog piw, zamówienia, naliczanie i w
 
 ## Role w systemie
 - **Klient** — przegląda ofertę piw, składa zamówienia, otrzymuje punkty za zakupy, sprawdza ich stan oraz wymienia je na kupony.
-- **Pracownik** — obsługuje zamówienia, potwierdza ich realizację oraz może weryfikować i realizować kupony klientów.
-- **Administrator** — zarządza użytkownikami, piwami, zamówieniami, punktami oraz kuponami.
+- **Administrator** — dodaje piwa i kupony do katalogu.
+
+Rejestracja publiczna tworzy wyłącznie konto klienta. Rola administratora nie jest wybierana w formularzu rejestracji. Na pustej bazie tworzone jest konto demonstracyjne administratora: `admin` / `admin123`.
 
 ## Logika biznesowa i cykl życia procesów (Business Flow & Statuses)
 
 ### 1. Cykl życia zamówienia (Order Lifecycle)
 ```text
-PLACED ──► IN_PROGRESS ──► READY ──► COMPLETED (naliczenie punktów)
-  │
-  └──► CANCELLED (anulowane, brak punktów)
+Klient składa zamówienie ──► COMPLETED ──► naliczenie punktów
 ```
 - **Statusy zamówień (`OrderStatus`):**
   - `PLACED` — zamówienie złożone przez klienta (koszyk zatwierdzony).
-  - `IN_PROGRESS` — zamówienie przyjęte do realizacji i przygotowywane przez pracownika.
-  - `READY` — zamówienie przygotowane, gotowe do odbioru lub podania.
-  - `COMPLETED` — zamówienie zrealizowane i opłacone. W tym momencie system automatycznie nalicza punkty lojalnościowe na konto klienta.
+  - `IN_PROGRESS` i `READY` — dodatkowe statusy, które nie są potrzebne w podstawowym przepływie aplikacji.
+  - `COMPLETED` — zamówienie opłacone w aplikacji. System od razu nalicza punkty klientowi.
   - `CANCELLED` — zamówienie anulowane (punkty nie są przyznawane).
 
 - **Algorytm naliczania punktów lojalnościowych:**
@@ -46,7 +44,7 @@ Punkty lojalnościowe ──► Wymiana ──► ACTIVE (kod) ──► USED (r
 ```
 - **Statusy kuponów (`CouponStatus`):**
   - `ACTIVE` — kupon aktywny z wygenerowanym unikalnym kodem promocyjnym, gotowy do wykorzystania przy kolejnym zamówieniu.
-  - `USED` — kupon zweryfikowany i zrealizowany przez pracownika (zniżka naliczona, kupon dezaktywowany).
+  - `USED` — kupon został zastosowany przy zamówieniu.
   - `EXPIRED` — kupon wygasły (termin ważności upłynął, brak możliwości realizacji).
 
 ## Macierz odpowiedzialności w zespole
@@ -75,7 +73,7 @@ Punkty lojalnościowe ──► Wymiana ──► ACTIVE (kod) ──► USED (r
 ### Osoba 1 — Users, Security & Beer Catalog
 - **Backend:**
   - Konfiguracja projektu Spring Boot oraz Spring Data MongoDB
-  - Dokument `User` oraz enum `Role` (`CLIENT`, `EMPLOYEE`, `ADMIN`)
+  - Dokument `User` oraz enum `Role` (`CLIENT`, `ADMIN`)
   - Rejestracja i logowanie użytkowników
   - Konfiguracja Spring Security i uwierzytelnianie tokenami JWT
   - Obsługa profilu użytkownika
@@ -102,10 +100,10 @@ Punkty lojalnościowe ──► Wymiana ──► ACTIVE (kod) ──► USED (r
   - Logika koszyka zakupowego, składanie i przetwarzanie zamówień
   - Dokument `PointTransaction`, algorytm naliczania i historia punktów
   - Dokument `Coupon`, typy kuponów, generowanie unikalnych kodów
-  - Walidacja, wymiana punktów i realizacja kuponów przez pracownika
+  - Walidacja i wymiana punktów na kupony
 - **Frontend (Vaadin):**
   - Koszyk zakupowy i składanie zamówień
-  - Widok „Moje zamówienia” oraz panel zamówień pracownika
+  - Widok „Moje zamówienia”
   - Stan konta i historia punktów
   - Katalog kuponów, widok „Moje kupony” i realizacja kuponu
 - **Testy:**
@@ -136,12 +134,10 @@ Punkty lojalnościowe ──► Wymiana ──► ACTIVE (kod) ──► USED (r
 - `POST /api/orders` — utworzenie nowego zamówienia
 - `GET /api/orders` — lista zamówień użytkownika
 - `GET /api/orders/{id}` — szczegóły zamówienia
-- `PUT /api/employee/orders/{id}/status` — zmiana statusu zamówienia (Pracownik)
 - `GET /api/points` — aktualny stan punktów
 - `GET /api/points/history` — historia naliczeń i wydatków punktów
 - `GET /api/coupons` — katalog dostępnych kuponów do wymiany
 - `POST /api/coupons/{couponId}/redeem` — wymiana punktów na kod kuponu
-- `POST /api/employee/coupons/{code}/use` — realizacja kuponu klienta (Pracownik)
 
 ---
 
