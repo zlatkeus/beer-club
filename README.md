@@ -210,7 +210,7 @@ docker compose up --build
 ```
 Docker buduje aplikację na Java 21, uruchamia MongoDB 9.0 i po jej gotowości uruchamia backend. Lokalna instalacja Java nie jest wymagana. Aplikacja dostępna jest pod adresem http://localhost:8080.
 
-Na nowym wolumenie MongoDB aplikacja automatycznie dodaje piwa, kupony i konta demo opisane wyżej. Zaloguj się jako `admin`, aby zarządzać piwami i kuponami, albo jako `anna`, aby korzystać ze strony klienta.
+Na nowym wolumenie MongoDB aplikacja automatycznie dodaje piwa, kupony i konta demo opisane wyżej. Zaloguj się jako `admin`, aby zarządzać piwami i kuponami, albo jako `anna`, aby korzystać ze strony klienta. Haslo admin 123, anna123
 
 Zatrzymanie: naciśnij `Ctrl+C`. Dane MongoDB są zachowywane w Docker volume, więc pozostaną po ponownym uruchomieniu. Następne uruchomienie z katalogu repozytorium: `docker compose up`.
 
