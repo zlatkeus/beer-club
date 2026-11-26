@@ -67,4 +67,34 @@ public class ApiClient {
         client.post().uri("/api/admin/data/users/import").headers(h -> h.setBearerAuth(token))
                 .contentType(MediaType.APPLICATION_JSON).body(json).retrieve().toBodilessEntity();
     }
+
+    public String exportOrders(String token) {
+        return client.get().uri("/api/admin/data/orders/export").headers(h -> h.setBearerAuth(token))
+                .retrieve().body(String.class);
+    }
+
+    public void importOrders(String token, String json) {
+        client.post().uri("/api/admin/data/orders/import").headers(h -> h.setBearerAuth(token))
+                .contentType(MediaType.APPLICATION_JSON).body(json).retrieve().toBodilessEntity();
+    }
+
+    public String exportCoupons(String token) {
+        return client.get().uri("/api/admin/data/coupons/export").headers(h -> h.setBearerAuth(token))
+                .retrieve().body(String.class);
+    }
+
+    public void importCoupons(String token, String json) {
+        client.post().uri("/api/admin/data/coupons/import").headers(h -> h.setBearerAuth(token))
+                .contentType(MediaType.APPLICATION_JSON).body(json).retrieve().toBodilessEntity();
+    }
+
+    public String exportPoints(String token) {
+        return client.get().uri("/api/admin/data/points/export").headers(h -> h.setBearerAuth(token))
+                .retrieve().body(String.class);
+    }
+
+    public void importPoints(String token, String json) {
+        client.post().uri("/api/admin/data/points/import").headers(h -> h.setBearerAuth(token))
+                .contentType(MediaType.APPLICATION_JSON).body(json).retrieve().toBodilessEntity();
+    }
 }
