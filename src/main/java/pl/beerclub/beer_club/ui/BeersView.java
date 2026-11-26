@@ -4,6 +4,7 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.H4;
+import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -61,6 +62,12 @@ public class BeersView extends VerticalLayout {
                 .set("box-shadow", "var(--lumo-box-shadow-xs)");
         card.setPadding(true);
 
+        Image beerImage = new Image(imageFor(beer), beer.getName());
+        beerImage.setWidthFull();
+        beerImage.setHeight("190px");
+        beerImage.getStyle().set("object-fit", "cover").set("object-position", "center 10%")
+                .set("border-radius", "var(--lumo-border-radius-m)");
+
         H4 title = new H4(beer.getName());
         title.getStyle().set("margin", "0");
 
@@ -91,7 +98,19 @@ public class BeersView extends VerticalLayout {
         HorizontalLayout priceRow = new HorizontalLayout(priceTag);
         priceRow.setWidthFull();
 
-        card.add(title, typeBadge, alcSpan, desc, priceRow, addToCartBtn);
+        card.add(beerImage, title, typeBadge, alcSpan, desc, priceRow, addToCartBtn);
         return card;
+    }
+
+    private String imageFor(Beer beer) {
+        if (beer.getImageUrl() != null && !beer.getImageUrl().isBlank()) {
+            return beer.getImageUrl();
+        }
+        String type = beer.getType() == null ? "" : beer.getType().toLowerCase();
+        if (type.contains("stout")) return "/images/beers/stout.png";
+        if (type.contains("wheat") || type.contains("pszen")) return "/images/beers/wheat.png";
+        if (type.contains("ipa")) return "/images/beers/ipa.png";
+        if (type.contains("pils")) return "/images/beers/pilsner.png";
+        return "/images/beers/lager.png";
     }
 }

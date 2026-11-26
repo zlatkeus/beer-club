@@ -13,7 +13,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping
-@Tag(name = "Coupons", description = "Endpoints for coupon rewards catalog, client redemption, and employee coupon validation")
+@Tag(name = "Coupons", description = "Endpoints for client coupon rewards and administrator management")
 public class CouponController {
 
     private final CouponService couponService;
@@ -53,20 +53,6 @@ public class CouponController {
         RedeemCouponRequest request = new RedeemCouponRequest(email, couponId);
         CouponResponseDto coupon = couponService.redeemCoupon(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(coupon);
-    }
-
-    // ================= EMPLOYEE ENDPOINTS =================
-
-    @GetMapping("/api/employee/coupons/{code}/verify")
-    @Operation(summary = "Verify coupon code (Employee)", description = "Check if a coupon code is valid, active, expired or already used")
-    public ResponseEntity<CouponValidationResponseDto> verifyCoupon(@PathVariable String code) {
-        return ResponseEntity.ok(couponService.verifyCoupon(code));
-    }
-
-    @PostMapping("/api/employee/coupons/{code}/use")
-    @Operation(summary = "Redeem/use coupon (Employee)", description = "Mark a valid coupon code as USED upon customer purchase")
-    public ResponseEntity<CouponResponseDto> useCoupon(@PathVariable String code) {
-        return ResponseEntity.ok(couponService.useCoupon(code));
     }
 
     // ================= ADMIN ENDPOINTS =================

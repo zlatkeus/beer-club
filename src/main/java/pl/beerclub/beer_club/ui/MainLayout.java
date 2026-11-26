@@ -73,22 +73,6 @@ public class MainLayout extends AppLayout {
         RouterLink profileLink = new RouterLink("Mój profil", ProfileView.class);
         RouterLink loginLink = new RouterLink("Zaloguj się", LoginView.class);
         RouterLink registerLink = new RouterLink("Utwórz konto", RegisterView.class);
-
-        H3 staffSection = new H3("Strefa Pracownika");
-        staffSection.getStyle()
-                .set("font-size", "var(--lumo-font-size-xs)")
-                .set("color", "var(--lumo-secondary-text-color)")
-                .set("text-transform", "uppercase")
-                .set("margin", "var(--lumo-space-l) var(--lumo-space-m) var(--lumo-space-xs)");
-
-        RouterLink employeeOrdersLink = new RouterLink();
-        employeeOrdersLink.add(VaadinIcon.SPECIALIST.create(), new Span(" Zamówienia Baru"));
-        employeeOrdersLink.setRoute(EmployeeOrdersView.class);
-
-        RouterLink employeeCouponsLink = new RouterLink();
-        employeeCouponsLink.add(VaadinIcon.BARCODE.create(), new Span(" Weryfikacja Kuponów"));
-        employeeCouponsLink.setRoute(EmployeeCouponVerifyView.class);
-
         VerticalLayout navLayout = new VerticalLayout(
                 clientSection,
                 beersLink,
@@ -99,11 +83,11 @@ public class MainLayout extends AppLayout {
                 myCouponsLink,
                 profileLink,
                 loginLink,
-                registerLink,
-                staffSection,
-                employeeOrdersLink,
-                employeeCouponsLink
+                registerLink
         );
+        if (UiSession.isAdmin()) {
+            navLayout.add(new H3("Administracja"), new RouterLink("Zarządzaj katalogiem", AdminView.class));
+        }
         navLayout.setPadding(true);
         navLayout.setSpacing(true);
 
