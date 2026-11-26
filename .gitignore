@@ -38,6 +38,15 @@ out/
 
 .agents/
 *.log
+*.log.*
 target/
 src/main/frontend/generated/
+node_modules/
+src/main/bundles/
+.gradle-cache/
+.vaadin-node-tasks.lock
+package.json
+package-lock.json
+tsconfig.json
+types.d.ts
 
