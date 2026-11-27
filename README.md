@@ -13,7 +13,7 @@ Beer Club to aplikacja klubu piwnego. Klient przegląda katalog piw, składa zam
 | Testy | Testy jednostkowe usług oraz testy integracyjne kontrolerów |
 | Dokumentacja | Ten README oraz OpenAPI generowane z kodu |
 
-Git i Docker są używane. Harmonogram w Jira/Asana/Trello jest opcjonalny i nie jest częścią projektu.
+Git i Docker są używane
 
 ## Podział pracy
 
