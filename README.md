@@ -40,7 +40,7 @@ Moduły z wymienionych gałęzi zostały już włączone do `main`. Aktualne ga�
 - **Klient (`ROLE_CLIENT`)**: katalog, koszyk, zamówienia, punkty i kupony.
 - **Administrator (`ROLE_ADMIN`)**: panel zarządzania piwami i kuponami oraz import/eksport danych.
 
-Publiczna rejestracja tworzy konto klienta. Nie ma osobnego ekranu ani przepływu pracy dla pracownika. W bazie zachowano testowe konto `bartender` z rolą `ROLE_EMPLOYEE`, ale nie opisujemy go jako działającej funkcji aplikacji.
+Użytkownicy, jakie nie zalogowali się mogą przeglądać katalog piw i kupony. Dla innych czynności użytkownik musi zalogować się. 
 
 Na pustej bazie automatycznie tworzone są konta:
 
